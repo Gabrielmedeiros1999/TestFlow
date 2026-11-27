@@ -1,0 +1,10 @@
+# Configurações locais e credenciais
+**/appsettings.Development.json
+**/appsettings.Local.json
+
+# Arquivos gerados pelo .NET
+**/bin/
+**/obj/
+
+# Visual Studio
+.vs/

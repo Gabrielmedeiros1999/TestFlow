@@ -1,5 +1,7 @@
 
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using TestFlow.Api.Data;
 using TestFlow.Api.Models;
 
 namespace TestFlow.Api.Controllers;
@@ -8,20 +10,26 @@ namespace TestFlow.Api.Controllers;
 [Route("api/[controller]")]
 public class ProjectsController : ControllerBase
 {
-    private static readonly List<Project> projects = new();
+    private readonly TestFlowDbContext _context;
 
-    private static int nextId = 1;
+    public ProjectsController(TestFlowDbContext context)
+    {
+        _context = context;
+    }
 
     [HttpGet]
-    public IActionResult GetProjects()
+    public async Task<IActionResult> GetProjects()
     {
+        var projects = await _context.Projects.ToListAsync();
+
         return Ok(projects);
     }
 
     [HttpGet("{id}")]
-    public IActionResult GetProjectById(int id)
+    public async Task<IActionResult> GetProjectById(int id)
     {
-        var project = projects.FirstOrDefault(p => p.Id == id);
+        var project = await _context.Projects
+            .FirstOrDefaultAsync(p => p.Id == id);
 
         if (project == null)
         {
@@ -32,11 +40,11 @@ public class ProjectsController : ControllerBase
     }
 
     [HttpPost]
-    public IActionResult CreateProject(Project project)
+    public async Task<IActionResult> CreateProject(Project project)
     {
-        project.Id = nextId++;
+        _context.Projects.Add(project);
 
-        projects.Add(project);
+        await _context.SaveChangesAsync();
 
         return CreatedAtAction(
             nameof(GetProjectById),
