@@ -17,13 +17,22 @@ public class TestCasesController : ControllerBase
         _context = context;
     }
 
+  
     [HttpGet]
-    public async Task<IActionResult> GetTestCases()
+    public async Task<IActionResult> GetTestCases(int? projectId)
     {
-        var testCases = await _context.TestCases.ToListAsync();
+        var query = _context.TestCases.AsQueryable();
+
+        if (projectId.HasValue)
+        {
+            query = query.Where(tc => tc.ProjectId == projectId.Value);
+        }
+
+        var testCases = await query.ToListAsync();
 
         return Ok(testCases);
     }
+
 
     [HttpPost]
     public async Task<IActionResult> CreateTestCase(TestCase testCase)

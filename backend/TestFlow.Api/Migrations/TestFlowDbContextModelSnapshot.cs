@@ -66,6 +66,11 @@ namespace TestFlow.Api.Migrations
                     b.Property<int>("ProjectId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
                     b.Property<string>("Steps")
                         .IsRequired()
                         .HasColumnType("text");

@@ -22,6 +22,9 @@ public class TestCase
     [Required(ErrorMessage = "O resultado esperado é obrigatório.")]
     public string ExpectedResult { get; set; } = string.Empty;
 
+    [StringLength(20)]
+    public string Status { get; set; } = "Pendente";
+
     public int ProjectId { get; set; }
 
     public Project? Project { get; set; }
