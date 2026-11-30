@@ -59,4 +59,54 @@ public class TestCasesController : ControllerBase
 
         return Ok(testCase);
     }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateTestCase(int id, TestCase updatedTestCase)
+    {
+        var testCase = await _context.TestCases
+            .FirstOrDefaultAsync(tc => tc.Id == id);
+
+        if (testCase == null)
+        {
+            return NotFound();
+        }
+
+        var projectExists = await _context.Projects
+            .AnyAsync(p => p.Id == updatedTestCase.ProjectId);
+
+        if (!projectExists)
+        {
+            return BadRequest("O projeto informado não existe.");
+        }
+
+        testCase.Title = updatedTestCase.Title;
+        testCase.Description = updatedTestCase.Description;
+        testCase.Preconditions = updatedTestCase.Preconditions;
+        testCase.Steps = updatedTestCase.Steps;
+        testCase.ExpectedResult = updatedTestCase.ExpectedResult;
+        testCase.ProjectId = updatedTestCase.ProjectId;
+
+        await _context.SaveChangesAsync();
+
+        return Ok(testCase);
+    }
+    
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteTestCase(int id)
+    {
+        var testCase = await _context.TestCases
+            .FirstOrDefaultAsync(tc => tc.Id == id);
+
+        if (testCase == null)
+        {
+            return NotFound();
+        }
+
+        _context.TestCases.Remove(testCase);
+
+        await _context.SaveChangesAsync();
+
+        return NoContent();
+    }
+
 }
