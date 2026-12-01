@@ -13,5 +13,8 @@ public class TestFlowDbContext : DbContext
     }
 
     public DbSet<Project> Projects => Set<Project>();
+
     public DbSet<TestCase> TestCases => Set<TestCase>();
+    
+    public DbSet<TestExecution> TestExecutions => Set<TestExecution>();
 }
