@@ -12,6 +12,14 @@ public class TestCasesController : ControllerBase
 {
     private readonly TestFlowDbContext _context;
 
+
+    private static bool IsValidStatus(string status)
+    {
+        return status == "Pendente"
+            || status == "Aprovado"
+            || status == "Reprovado";
+    }
+
     public TestCasesController(TestFlowDbContext context)
     {
         _context = context;
@@ -33,13 +41,24 @@ public class TestCasesController : ControllerBase
         return Ok(testCases);
     }
 
-
     [HttpPost]
     public async Task<IActionResult> CreateTestCase(TestCase testCase)
     {
         var projectExists = await _context.Projects
             .AnyAsync(p => p.Id == testCase.ProjectId);
+         
+        if (string.IsNullOrWhiteSpace(testCase.Status))
+        {
+            testCase.Status = "Pendente";
+        }
 
+        if (!IsValidStatus(testCase.Status))
+        {
+            return BadRequest(
+                "Status inválido. Use Pendente, Aprovado ou Reprovado."
+            );
+        }
+   
         if (!projectExists)
         {
             return BadRequest("O projeto informado não existe.");
@@ -80,6 +99,14 @@ public class TestCasesController : ControllerBase
             return NotFound();
         }
 
+
+        if (!IsValidStatus(updatedTestCase.Status))
+        {
+            return BadRequest(
+                "Status inválido. Use Pendente, Aprovado ou Reprovado."
+            );
+        }
+
         var projectExists = await _context.Projects
             .AnyAsync(p => p.Id == updatedTestCase.ProjectId);
 
@@ -94,6 +121,7 @@ public class TestCasesController : ControllerBase
         testCase.Steps = updatedTestCase.Steps;
         testCase.ExpectedResult = updatedTestCase.ExpectedResult;
         testCase.ProjectId = updatedTestCase.ProjectId;
+        testCase.Status = updatedTestCase.Status;
 
         await _context.SaveChangesAsync();
 
