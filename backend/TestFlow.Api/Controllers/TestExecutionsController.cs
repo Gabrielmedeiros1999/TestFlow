@@ -47,7 +47,31 @@ public class TestExecutionsController : ControllerBase
 
         return Ok(executions);
     }
-   
+    
+    [HttpGet("{id}")]
+public async Task<IActionResult> GetExecutionById(int id)
+{
+    var execution = await _context.TestExecutions
+        .Where(execution => execution.Id == id)
+        .Select(execution => new
+        {
+            execution.Id,
+            execution.Status,
+            execution.Notes,
+            execution.ExecutedAt,
+            execution.TestCaseId,
+            TestCaseTitle = execution.TestCase!.Title
+        })
+        .FirstOrDefaultAsync();
+
+    if (execution == null)
+    {
+        return NotFound("Execução não encontrada.");
+    }
+
+    return Ok(execution);
+}
+
     [HttpPost]
     public async Task<IActionResult> CreateExecution(TestExecution execution)
     {
