@@ -17,10 +17,13 @@ public class TestExecutionsController : ControllerBase
         _context = context;
     }
 
+
     [HttpGet]
     public async Task<IActionResult> GetExecutions(int? testCaseId)
     {
-        var query = _context.TestExecutions.AsQueryable();
+        var query = _context.TestExecutions
+            .Include(execution => execution.TestCase)
+            .AsQueryable();
 
         if (testCaseId.HasValue)
         {
@@ -29,24 +32,45 @@ public class TestExecutionsController : ControllerBase
             );
         }
 
-        var executions = await query.ToListAsync();
+        var executions = await query
+            .OrderByDescending(execution => execution.ExecutedAt)
+            .Select(execution => new
+            {
+                execution.Id,
+                execution.Status,
+                execution.Notes,
+                execution.ExecutedAt,
+                execution.TestCaseId,
+                TestCaseTitle = execution.TestCase!.Title
+            })
+            .ToListAsync();
 
         return Ok(executions);
     }
-
+   
     [HttpPost]
-    public async Task<IActionResult> CreateExecution(
-        TestExecution execution)
+    public async Task<IActionResult> CreateExecution(TestExecution execution)
     {
-        var testCaseExists = await _context.TestCases
-            .AnyAsync(tc => tc.Id == execution.TestCaseId);
+        var testCase = await _context.TestCases
+            .FirstOrDefaultAsync(tc => tc.Id == execution.TestCaseId);
 
-        if (!testCaseExists)
+        if (testCase == null)
         {
             return BadRequest("O caso de teste informado não existe.");
         }
 
+        if (execution.Status != "Pendente"
+            && execution.Status != "Aprovado"
+            && execution.Status != "Reprovado")
+        {
+            return BadRequest(
+                "Status inválido. Use Pendente, Aprovado ou Reprovado."
+            );
+        }
+
         execution.ExecutedAt = DateTime.UtcNow;
+
+        testCase.Status = execution.Status;
 
         _context.TestExecutions.Add(execution);
 
