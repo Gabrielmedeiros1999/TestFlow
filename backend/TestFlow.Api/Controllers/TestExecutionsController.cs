@@ -106,4 +106,42 @@ public async Task<IActionResult> GetExecutionById(int id)
             execution
         );
     }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateExecution(
+        int id,
+        TestExecution updatedExecution)
+    {
+        var execution = await _context.TestExecutions
+            .FirstOrDefaultAsync(e => e.Id == id);
+
+        if (execution == null)
+        {
+            return NotFound("Execução não encontrada.");
+        }
+
+        var testCase = await _context.TestCases
+            .FirstOrDefaultAsync(tc => tc.Id == execution.TestCaseId);
+
+        if (updatedExecution.Status != "Pendente"
+            && updatedExecution.Status != "Aprovado"
+            && updatedExecution.Status != "Reprovado")
+        {
+            return BadRequest(
+                "Status inválido. Use Pendente, Aprovado ou Reprovado."
+            );
+        }
+
+        execution.Status = updatedExecution.Status;
+        execution.Notes = updatedExecution.Notes;
+
+        if (testCase != null)
+        {
+            testCase.Status = updatedExecution.Status;
+        }
+
+        await _context.SaveChangesAsync();
+
+        return Ok(execution);
+    }
 }
