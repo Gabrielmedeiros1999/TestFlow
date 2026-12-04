@@ -144,4 +144,22 @@ public async Task<IActionResult> GetExecutionById(int id)
 
         return Ok(execution);
     }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteExecution(int id)
+    {
+        var execution = await _context.TestExecutions
+            .FirstOrDefaultAsync(e => e.Id == id);
+
+        if (execution == null)
+        {
+            return NotFound("Execução não encontrada.");
+        }
+
+        _context.TestExecutions.Remove(execution);
+
+        await _context.SaveChangesAsync();
+
+        return NoContent();
+    }
 }
