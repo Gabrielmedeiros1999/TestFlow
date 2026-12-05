@@ -33,6 +33,15 @@ public class DashboardController : ControllerBase
 
         var totalExecutions = await _context.TestExecutions.CountAsync();
 
+        var approvedExecutions = await _context.TestExecutions
+            .CountAsync(e => e.Status == "Aprovado");
+
+        var failedExecutions = await _context.TestExecutions
+            .CountAsync(e => e.Status == "Reprovado");
+
+        var pendingExecutions = await _context.TestExecutions
+            .CountAsync(e => e.Status == "Pendente");
+
         var approvalRate = totalTestCases > 0
             ? Math.Round((double)approvedTests / totalTestCases * 100, 2)
             : 0;
@@ -45,7 +54,10 @@ public class DashboardController : ControllerBase
             approvedTests,
             failedTests,
             totalExecutions,
-            approvalRate
+            approvalRate,
+            approvedExecutions,
+            failedExecutions,
+            pendingExecutions
         });
     }
 }
