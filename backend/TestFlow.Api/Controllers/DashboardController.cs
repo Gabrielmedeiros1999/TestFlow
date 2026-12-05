@@ -33,6 +33,10 @@ public class DashboardController : ControllerBase
 
         var totalExecutions = await _context.TestExecutions.CountAsync();
 
+        var approvalRate = totalTestCases > 0
+            ? Math.Round((double)approvedTests / totalTestCases * 100, 2)
+            : 0;
+
         return Ok(new
         {
             totalProjects,
@@ -40,7 +44,8 @@ public class DashboardController : ControllerBase
             pendingTests,
             approvedTests,
             failedTests,
-            totalExecutions
+            totalExecutions,
+            approvalRate
         });
     }
 }
