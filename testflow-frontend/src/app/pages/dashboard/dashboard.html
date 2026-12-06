@@ -56,6 +56,7 @@
       </p>
     </section>
 
+  
     <section class="stats-grid">
 
     @if (loading) {
@@ -90,6 +91,36 @@
         <span>Testes reprovados</span>
         <h2>{{ summary.failedTests }}</h2>
         <p>Casos reprovados</p>
+        </div>
+
+        <div class="stat-card">
+        <span>Taxa de aprovação</span>
+        <h2>{{ summary.approvalRate }}%</h2>
+        <p>Casos de teste aprovados</p>
+        </div>
+
+        <div class="stat-card">
+        <span>Total de execuções</span>
+        <h2>{{ summary.totalExecutions }}</h2>
+        <p>Execuções registradas</p>
+        </div>
+
+        <div class="stat-card">
+        <span>Execuções aprovadas</span>
+        <h2>{{ summary.approvedExecutions }}</h2>
+        <p>Resultados aprovados</p>
+        </div>
+
+        <div class="stat-card">
+        <span>Execuções reprovadas</span>
+        <h2>{{ summary.failedExecutions }}</h2>
+        <p>Resultados reprovados</p>
+        </div>
+
+        <div class="stat-card">
+        <span>Taxa de aprovação das execuções</span>
+        <h2>{{ summary.executionApprovalRate }}%</h2>
+        <p>Percentual de execuções aprovadas</p>
         </div>
 
     }
