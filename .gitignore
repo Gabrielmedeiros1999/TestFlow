@@ -6,5 +6,10 @@
 **/bin/
 **/obj/
 
+# Angular
+**/node_modules/
+**/dist/
+**/.angular/
+
 # Visual Studio
 .vs/

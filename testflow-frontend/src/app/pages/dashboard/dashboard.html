@@ -58,38 +58,42 @@
 
     <section class="stats-grid">
 
-      <div class="stat-card">
+    @if (loading) {
+        <p>Carregando estatísticas...</p>
+    }
+
+    @if (errorMessage) {
+        <p>{{ errorMessage }}</p>
+    }
+
+    @if (summary) {
+
+        <div class="stat-card">
         <span>Total de projetos</span>
-        <h2>0</h2>
+        <h2>{{ summary.totalProjects }}</h2>
         <p>Projetos cadastrados</p>
-      </div>
+        </div>
 
-      <div class="stat-card">
+        <div class="stat-card">
         <span>Casos de teste</span>
-        <h2>0</h2>
+        <h2>{{ summary.totalTestCases }}</h2>
         <p>Total de casos cadastrados</p>
-      </div>
+        </div>
 
-      <div class="stat-card">
+        <div class="stat-card">
         <span>Testes aprovados</span>
-        <h2>0</h2>
+        <h2>{{ summary.approvedTests }}</h2>
         <p>Casos aprovados</p>
-      </div>
+        </div>
 
-      <div class="stat-card">
+        <div class="stat-card">
         <span>Testes reprovados</span>
-        <h2>0</h2>
+        <h2>{{ summary.failedTests }}</h2>
         <p>Casos reprovados</p>
-      </div>
+        </div>
 
-    </section>
+    }
 
-    <section class="content-card">
-      <h2>Visão geral</h2>
-      <p>
-        Aqui serão apresentados os indicadores e gráficos
-        das execuções de teste.
-      </p>
     </section>
 
   </main>
