@@ -124,6 +124,25 @@
         </div>
 
     }
+    </section>
+     <section class="content-card chart-card">
+
+      <h2>Distribuição dos casos de teste</h2>
+
+      <p>
+        Visualização dos casos pendentes, aprovados e reprovados.
+      </p>
+
+      <div class="chart-container">
+
+        <canvas
+          baseChart
+          [data]="testCasesChartData"
+          [type]="'doughnut'"
+          [options]="testCasesChartOptions">
+        </canvas>
+
+      </div>
 
     </section>
 

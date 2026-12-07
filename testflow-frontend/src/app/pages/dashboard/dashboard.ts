@@ -2,10 +2,12 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { DashboardService } from '../../services/dashboard.service';
 import { DashboardSummary } from '../../services/dashboard.model';
+import { BaseChartDirective } from 'ng2-charts';
+import { ChartData, ChartOptions } from 'chart.js';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [],
+  imports: [BaseChartDirective],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css'
 })
@@ -15,6 +17,27 @@ export class Dashboard implements OnInit {
 
   loading = true;
   errorMessage = '';
+
+  testCasesChartData: ChartData<'doughnut'> = {
+    labels: ['Pendentes', 'Aprovados', 'Reprovados'],
+    datasets: [
+      {
+        data: [0, 0, 0],
+        backgroundColor: ['#f59e0b', '#22c55e', '#ef4444'],
+        hoverOffset: 4
+      }
+    ]
+  };
+
+  testCasesChartOptions: ChartOptions<'doughnut'> = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: 'bottom'
+      }
+    }
+  };
 
   constructor(
     private dashboardService: DashboardService,
@@ -29,8 +52,23 @@ export class Dashboard implements OnInit {
     this.dashboardService.getSummary().subscribe({
       next: (data) => {
         this.summary = data;
-        this.loading = false;
 
+        this.testCasesChartData = {
+          labels: ['Pendentes', 'Aprovados', 'Reprovados'],
+          datasets: [
+            {
+              data: [
+                data.pendingTests,
+                data.approvedTests,
+                data.failedTests
+              ],
+              backgroundColor: ['#f59e0b', '#22c55e', '#ef4444'],
+              hoverOffset: 4
+            }
+          ]
+        };
+
+        this.loading = false;
         this.cdr.markForCheck();
       },
       error: (error) => {
