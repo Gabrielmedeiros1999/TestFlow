@@ -146,6 +146,23 @@
 
     </section>
 
+    <section class="content-card chart-card">
+      <h2>Distribuição das execuções</h2>
+
+      <p>
+        Visualização das execuções pendentes, aprovadas e reprovadas.
+      </p>
+
+      <div class="chart-container">
+        <canvas
+          baseChart
+          [data]="executionChartData"
+          [type]="'doughnut'"
+          [options]="executionChartOptions">
+        </canvas>
+      </div>
+    </section>
+
   </main>
 
 </div>

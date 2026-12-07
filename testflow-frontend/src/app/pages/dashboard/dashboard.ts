@@ -39,6 +39,27 @@ export class Dashboard implements OnInit {
     }
   };
 
+  executionChartData: ChartData<'doughnut'> = {
+  labels: ['Pendentes', 'Aprovadas', 'Reprovadas'],
+  datasets: [
+    {
+      data: [0, 0, 0],
+      backgroundColor: ['#f59e0b', '#22c55e', '#ef4444'],
+      hoverOffset: 4
+    }
+  ]
+};
+
+executionChartOptions: ChartOptions<'doughnut'> = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: {
+    legend: {
+      position: 'bottom'
+    }
+  }
+};
+
   constructor(
     private dashboardService: DashboardService,
     private cdr: ChangeDetectorRef
@@ -61,6 +82,21 @@ export class Dashboard implements OnInit {
                 data.pendingTests,
                 data.approvedTests,
                 data.failedTests
+              ],
+              backgroundColor: ['#f59e0b', '#22c55e', '#ef4444'],
+              hoverOffset: 4
+            }
+          ]
+        };
+
+        this.executionChartData = {
+          labels: ['Pendentes', 'Aprovadas', 'Reprovadas'],
+          datasets: [
+            {
+              data: [
+                data.pendingExecutions,
+                data.approvedExecutions,
+                data.failedExecutions
               ],
               backgroundColor: ['#f59e0b', '#22c55e', '#ef4444'],
               hoverOffset: 4
