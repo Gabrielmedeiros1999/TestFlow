@@ -1,11 +1,11 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ProjectService } from '../../services/project.service';
 import { Project } from '../../services/project.model';
-import { RouterLink } from '@angular/router';
+import { Sidebar } from '../../shared/sidebar/sidebar';
 
 @Component({
   selector: 'app-projects',
-  imports: [RouterLink],
+  imports: [Sidebar],
   templateUrl: './projects.html',
   styleUrl: './projects.css'
 })

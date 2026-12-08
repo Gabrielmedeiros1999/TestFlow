@@ -1,48 +1,51 @@
-<div class="projects-page">
-    <a routerLink="/" class="back-link">
-  ← Voltar ao Dashboard
-</a>
-  <header class="page-header">
-    <div>
-      <h1>Projetos</h1>
-      <p>Gerencie os projetos cadastrados no TestFlow.</p>
-    </div>
+<div class="app-layout">
+  <app-sidebar></app-sidebar>
 
-    <button class="add-button" disabled>
-      + Novo projeto
-    </button>
-  </header>
+  <main class="main-content">
+    <div class="projects-page">
+      <header class="page-header">
+        <div>
+          <h1>Projetos</h1>
+          <p>Gerencie os projetos cadastrados no TestFlow.</p>
+        </div>
 
-  @if (loading) {
-    <p class="message">Carregando projetos...</p>
-  }
+        <button class="add-button" disabled>
+          + Novo projeto
+        </button>
+      </header>
 
-  @if (errorMessage) {
-    <p class="error-message">{{ errorMessage }}</p>
-  }
+      @if (loading) {
+        <p class="message">Carregando projetos...</p>
+      }
 
-  @if (!loading && !errorMessage) {
-    @if (projects.length === 0) {
-      <div class="empty-state">
-        <h2>Nenhum projeto encontrado</h2>
-        <p>Cadastre seu primeiro projeto para começar.</p>
-      </div>
-    } @else {
-      <div class="projects-grid">
-        @for (project of projects; track project.id) {
-          <article class="project-card">
-            <h2>{{ project.name }}</h2>
+      @if (errorMessage) {
+        <p class="error-message">{{ errorMessage }}</p>
+      }
 
-            <p>
-              {{ project.description || 'Sem descrição cadastrada.' }}
-            </p>
+      @if (!loading && !errorMessage) {
+        @if (projects.length === 0) {
+          <div class="empty-state">
+            <h2>Nenhum projeto encontrado</h2>
+            <p>Cadastre seu primeiro projeto para começar.</p>
+          </div>
+        } @else {
+          <div class="projects-grid">
+            @for (project of projects; track project.id) {
+              <article class="project-card">
+                <h2>{{ project.name }}</h2>
 
-            <span class="project-id">
-              Projeto #{{ project.id }}
-            </span>
-          </article>
+                <p>
+                  {{ project.description || 'Sem descrição cadastrada.' }}
+                </p>
+
+                <span class="project-id">
+                  Projeto #{{ project.id }}
+                </span>
+              </article>
+            }
+          </div>
         }
-      </div>
-    }
-  }
+      }
+    </div>
+  </main>
 </div>

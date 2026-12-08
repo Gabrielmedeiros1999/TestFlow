@@ -1,3 +1,14 @@
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #0f172a;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+}
+
 .projects-page {
   padding: 32px;
   color: #f1f5f9;
@@ -83,6 +94,11 @@
 }
 
 @media (max-width: 650px) {
+
+  .app-layout {
+    flex-direction: column;
+  }
+
   .projects-page {
     padding: 20px;
   }
