@@ -4,10 +4,11 @@ import { DashboardService } from '../../services/dashboard.service';
 import { DashboardSummary } from '../../services/dashboard.model';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartData, ChartOptions } from 'chart.js';
+import { RouterLink,  RouterLinkActive } from '@angular/router';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [BaseChartDirective],
+  imports: [BaseChartDirective, RouterLink,  RouterLinkActive],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css'
 })

@@ -8,12 +8,12 @@
     </div>
 
     <nav class="menu">
-      <a class="menu-item active">
+      <a class="menu-item active" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
         <span>▦</span>
         Dashboard
       </a>
 
-      <a class="menu-item">
+      <a class="menu-item" routerLink="/projects" routerLinkActive="active">
         <span>▤</span>
         Projetos
       </a>
