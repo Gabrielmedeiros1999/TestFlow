@@ -3,16 +3,74 @@
 
   <main class="main-content">
     <div class="projects-page">
+
       <header class="page-header">
         <div>
           <h1>Projetos</h1>
           <p>Gerencie os projetos cadastrados no TestFlow.</p>
         </div>
 
-        <button class="add-button" disabled>
+        <button class="add-button" (click)="openForm()">
           + Novo projeto
         </button>
       </header>
+
+      @if (showForm) {
+        <section class="project-form-card">
+          <h2>Novo projeto</h2>
+
+          <form (ngSubmit)="createProject()">
+
+            <div class="form-group">
+              <label for="projectName">Nome do projeto</label>
+
+              <input
+                id="projectName"
+                type="text"
+                name="projectName"
+                [(ngModel)]="projectName"
+                maxlength="100"
+                placeholder="Ex: Sistema de gerenciamento"
+                required>
+            </div>
+
+            <div class="form-group">
+              <label for="projectDescription">Descrição</label>
+
+              <textarea
+                id="projectDescription"
+                name="projectDescription"
+                [(ngModel)]="projectDescription"
+                maxlength="500"
+                rows="4"
+                placeholder="Descreva o objetivo do projeto...">
+              </textarea>
+            </div>
+
+            @if (formError) {
+              <p class="error-message">{{ formError }}</p>
+            }
+
+            <div class="form-actions">
+              <button
+                type="button"
+                class="cancel-button"
+                (click)="closeForm()"
+                [disabled]="saving">
+                Cancelar
+              </button>
+
+              <button
+                type="submit"
+                class="save-button"
+                [disabled]="saving">
+                {{ saving ? 'Salvando...' : 'Salvar projeto' }}
+              </button>
+            </div>
+
+          </form>
+        </section>
+      }
 
       @if (loading) {
         <p class="message">Carregando projetos...</p>
@@ -46,6 +104,7 @@
           </div>
         }
       }
+
     </div>
   </main>
 </div>

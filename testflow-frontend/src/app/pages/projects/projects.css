@@ -39,7 +39,7 @@
   background: #2563eb;
   color: white;
   font-weight: 600;
-  cursor: not-allowed;
+  cursor: pointer;
   opacity: 0.6;
 }
 
@@ -111,4 +111,84 @@
   .projects-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.project-form-card {
+  background: #161e2d;
+  border: 1px solid #273449;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 30px;
+}
+
+.project-form-card h2 {
+  margin: 0 0 24px;
+  font-size: 20px;
+  color: #f1f5f9;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  color: #cbd5e1;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #f1f5f9;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  border-color: #3b82f6;
+}
+
+.form-group textarea {
+  resize: vertical;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.cancel-button,
+.save-button {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cancel-button {
+  background: #334155;
+  color: #f1f5f9;
+}
+
+.save-button {
+  background: #2563eb;
+  color: white;
+}
+
+.cancel-button:disabled,
+.save-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
