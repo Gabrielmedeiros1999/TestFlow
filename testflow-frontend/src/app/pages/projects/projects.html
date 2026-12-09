@@ -17,7 +17,9 @@
 
       @if (showForm) {
         <section class="project-form-card">
-          <h2>Novo projeto</h2>
+          <h2>
+            {{ editingProjectId !== null ? 'Editar projeto' : 'Novo projeto' }}
+          </h2>
 
           <form (ngSubmit)="createProject()">
 
@@ -64,7 +66,7 @@
                 type="submit"
                 class="save-button"
                 [disabled]="saving">
-                {{ saving ? 'Salvando...' : 'Salvar projeto' }}
+                {{ saving ? 'Salvando...' : (editingProjectId !== null ? 'Atualizar projeto' : 'Salvar projeto') }}
               </button>
             </div>
 
@@ -99,6 +101,20 @@
                 <span class="project-id">
                   Projeto #{{ project.id }}
                 </span>
+                <div class="project-actions">
+                  <button
+                    class="edit-button"
+                    (click)="editProject(project)">
+                    Editar
+                  </button>
+
+                  <button
+                    class="delete-button"
+                    (click)="deleteProject(project)"
+                    [disabled]="deletingProjectId === project.id">
+                    {{ deletingProjectId === project.id ? 'Excluindo...' : 'Excluir' }}
+                  </button>
+                </div>
               </article>
             }
           </div>

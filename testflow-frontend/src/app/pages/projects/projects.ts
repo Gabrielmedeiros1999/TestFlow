@@ -27,6 +27,9 @@ export class Projects implements OnInit {
 
   formError = '';
 
+  editingProjectId: number | null = null;
+  deletingProjectId: number | null = null;
+
   constructor(
     private projectService: ProjectService,
     private cdr: ChangeDetectorRef
@@ -53,29 +56,81 @@ export class Projects implements OnInit {
   }
 
   openForm(): void {
-    this.showForm = true;
+    this.editingProjectId = null;
+    this.projectName = '';
+    this.projectDescription = '';
     this.formError = '';
+    this.showForm = true;
+  }
+
+  editProject(project: Project): void {
+    this.editingProjectId = project.id;
+    this.projectName = project.name;
+    this.projectDescription = project.description ?? '';
+    this.formError = '';
+    this.showForm = true;
   }
 
   closeForm(): void {
     this.showForm = false;
+    this.editingProjectId = null;
     this.projectName = '';
     this.projectDescription = '';
     this.formError = '';
   }
 
+  deleteProject(project: Project): void {
+  const confirmed = window.confirm(
+    `Tem certeza que deseja excluir o projeto "${project.name}"?`
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  this.deletingProjectId = project.id;
+
+  this.projectService.deleteProject(project.id).subscribe({
+    next: () => {
+      this.projects = this.projects.filter(
+        item => item.id !== project.id
+      );
+
+      this.deletingProjectId = null;
+      this.cdr.markForCheck();
+    },
+    error: (error) => {
+      console.error('Erro ao excluir projeto:', error);
+
+      this.deletingProjectId = null;
+
+      if (error.status === 400) {
+        this.formError =
+          'Não é possível excluir um projeto que possui casos de teste.';
+      } else {
+        this.formError = 'Não foi possível excluir o projeto.';
+      }
+
+      this.cdr.markForCheck();
+    }
+  });
+}
+
   createProject(): void {
-    if (!this.projectName.trim()) {
+    const name = this.projectName.trim();
+    const description = this.projectDescription.trim();
+
+    if (!name) {
       this.formError = 'O nome do projeto é obrigatório.';
       return;
     }
 
-    if (this.projectName.trim().length > 100) {
+    if (name.length > 100) {
       this.formError = 'O nome deve ter no máximo 100 caracteres.';
       return;
     }
 
-    if (this.projectDescription.length > 500) {
+    if (description.length > 500) {
       this.formError = 'A descrição deve ter no máximo 500 caracteres.';
       return;
     }
@@ -83,24 +138,57 @@ export class Projects implements OnInit {
     this.saving = true;
     this.formError = '';
 
-    this.projectService.createProject({
-      name: this.projectName.trim(),
-      description: this.projectDescription.trim() || null
-    }).subscribe({
-      next: (project) => {
-        this.projects = [...this.projects, project];
-        this.saving = false;
-        this.closeForm();
-        this.cdr.markForCheck();
-      },
-      error: (error) => {
-        console.error('Erro ao cadastrar projeto:', error);
+    const projectData = {
+      name,
+      description: description || null
+    };
 
-        this.formError = 'Não foi possível cadastrar o projeto.';
-        this.saving = false;
+    if (this.editingProjectId !== null) {
+      const projectId = this.editingProjectId;
 
-        this.cdr.markForCheck();
-      }
-    });
+      this.projectService.updateProject(
+        projectId,
+        projectData
+      ).subscribe({
+        next: () => {
+          this.projects = this.projects.map(project =>
+            project.id === projectId
+              ? { id: projectId, ...projectData }
+              : project
+          );
+
+          this.saving = false;
+          this.closeForm();
+          this.cdr.markForCheck();
+        },
+        error: (error) => {
+          console.error('Erro ao atualizar projeto:', error);
+
+          this.formError = 'Não foi possível atualizar o projeto.';
+          this.saving = false;
+
+          this.cdr.markForCheck();
+        }
+      });
+
+    } else {
+      this.projectService.createProject(projectData).subscribe({
+        next: (project) => {
+          this.projects = [...this.projects, project];
+
+          this.saving = false;
+          this.closeForm();
+          this.cdr.markForCheck();
+        },
+        error: (error) => {
+          console.error('Erro ao cadastrar projeto:', error);
+
+          this.formError = 'Não foi possível cadastrar o projeto.';
+          this.saving = false;
+
+          this.cdr.markForCheck();
+        }
+      });
+    }
   }
 }

@@ -20,4 +20,15 @@ export class ProjectService {
   createProject(project: Omit<Project, 'id'>): Observable<Project> {
     return this.http.post<Project>(this.apiUrl, project);
   }
+
+  updateProject(id: number, project: Omit<Project, 'id'>): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/${id}`, {
+      id,
+      ...project
+    });
+  }
+
+  deleteProject(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
 }
