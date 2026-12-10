@@ -3,6 +3,7 @@
 
   <main class="main-content">
     <div class="test-cases-page">
+
       <header class="page-header">
         <div>
           <h1>Casos de Teste</h1>
@@ -10,13 +11,116 @@
         </div>
       </header>
 
-      <section class="content-card">
-        <h2>Seus casos de teste</h2>
-        <p>
-          Aqui você poderá cadastrar, editar, consultar e excluir
-          casos de teste vinculados aos projetos.
-        </p>
+      <section class="filter-card">
+        <div class="filter-group">
+          <label for="projectFilter">Filtrar por projeto</label>
+
+          <select
+            id="projectFilter"
+            [ngModel]="projectFilterId"
+            (ngModelChange)="onProjectChange($event)">
+
+            <option [ngValue]="null">Todos os projetos</option>
+
+            @for (project of projects; track project.id) {
+              <option [ngValue]="project.id">
+                {{ project.name }}
+              </option>
+            }
+
+          </select>
+        </div>
       </section>
+
+      @if (loading) {
+        <div class="message-card">
+          Carregando casos de teste...
+        </div>
+      }
+
+      @if (errorMessage) {
+        <div class="message-card error-message">
+          {{ errorMessage }}
+          <button (click)="loadTestCases()">Tentar novamente</button>
+        </div>
+      }
+
+      @if (!loading && !errorMessage) {
+
+        @if (testCases.length === 0) {
+          <div class="empty-state">
+            <h2>Nenhum caso de teste encontrado</h2>
+            <p>
+              Ainda não existem casos de teste cadastrados
+              para o filtro selecionado.
+            </p>
+          </div>
+        } @else {
+
+          <div class="results-header">
+            <h2>Casos cadastrados</h2>
+            <span>{{ testCases.length }} resultado(s)</span>
+          </div>
+
+          <div class="test-cases-list">
+
+            @for (testCase of testCases; track testCase.id) {
+
+              <article class="test-case-card">
+
+                <div class="test-case-header">
+                  <div>
+                    <h3>{{ testCase.title }}</h3>
+                    <span class="test-case-id">
+                      Caso de teste #{{ testCase.id }}
+                    </span>
+                  </div>
+
+                  <span
+                    class="status-badge"
+                    [class.status-approved]="testCase.status === 'Aprovado'"
+                    [class.status-failed]="testCase.status === 'Reprovado'"
+                    [class.status-pending]="testCase.status === 'Pendente'">
+                    {{ testCase.status }}
+                  </span>
+                </div>
+
+                <p class="description">
+                  {{ testCase.description || 'Sem descrição cadastrada.' }}
+                </p>
+
+                <div class="test-case-details">
+                  <div>
+                    <strong>Passos:</strong>
+                    <p>{{ testCase.steps }}</p>
+                  </div>
+
+                  <div>
+                    <strong>Resultado esperado:</strong>
+                    <p>{{ testCase.expectedResult }}</p>
+                  </div>
+                </div>
+
+                @if (testCase.preconditions) {
+                  <div class="preconditions">
+                    <strong>Pré-condições:</strong>
+                    <p>{{ testCase.preconditions }}</p>
+                  </div>
+                }
+
+                <span class="project-reference">
+                  Projeto #{{ testCase.projectId }}
+                </span>
+
+              </article>
+
+            }
+
+          </div>
+        }
+
+      }
+
     </div>
   </main>
 </div>
