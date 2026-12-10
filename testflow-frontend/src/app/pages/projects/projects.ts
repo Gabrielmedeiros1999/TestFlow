@@ -1,5 +1,4 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 
 import { Sidebar } from '../../shared/sidebar/sidebar';
@@ -8,7 +7,7 @@ import { Project } from '../../services/project.model';
 
 @Component({
   selector: 'app-projects',
-  imports: [RouterLink, FormsModule, Sidebar],
+  imports: [FormsModule, Sidebar],
   templateUrl: './projects.html',
   styleUrl: './projects.css'
 })
