@@ -11,6 +11,122 @@
         </div>
       </header>
 
+      <div class="page-actions">
+        <button class="add-button" (click)="openForm()">
+          + Novo caso de teste
+        </button>
+      </div>
+
+      @if (showForm) {
+        <section class="form-card">
+          <h2>Novo caso de teste</h2>
+
+          <form (ngSubmit)="createTestCase()">
+
+            <div class="form-group">
+              <label for="title">Título *</label>
+              <input
+                id="title"
+                type="text"
+                name="title"
+                [(ngModel)]="title"
+                maxlength="150"
+                placeholder="Ex: Validar login com credenciais corretas"
+                required>
+            </div>
+
+            <div class="form-group">
+              <label for="description">Descrição</label>
+              <textarea
+                id="description"
+                name="description"
+                [(ngModel)]="description"
+                maxlength="1000"
+                rows="3"
+                placeholder="Descreva o objetivo do teste...">
+              </textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="preconditions">Pré-condições</label>
+              <textarea
+                id="preconditions"
+                name="preconditions"
+                [(ngModel)]="preconditions"
+                maxlength="1000"
+                rows="3"
+                placeholder="Ex: O usuário deve possuir uma conta cadastrada.">
+              </textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="steps">Passos *</label>
+              <textarea
+                id="steps"
+                name="steps"
+                [(ngModel)]="steps"
+                rows="4"
+                placeholder="1. Acessar a página de login&#10;2. Informar usuário e senha&#10;3. Clicar em Entrar"
+                required>
+              </textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="expectedResult">Resultado esperado *</label>
+              <textarea
+                id="expectedResult"
+                name="expectedResult"
+                [(ngModel)]="expectedResult"
+                rows="3"
+                placeholder="Ex: O usuário deve acessar o sistema com sucesso."
+                required>
+              </textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="selectedProject">Projeto *</label>
+              <select
+                id="selectedProject"
+                name="selectedProject"
+                [(ngModel)]="selectedProjectId"
+                required>
+
+                <option [ngValue]="null">Selecione um projeto</option>
+
+                @for (project of projects; track project.id) {
+                  <option [ngValue]="project.id">
+                    {{ project.name }}
+                  </option>
+                }
+
+              </select>
+            </div>
+
+            @if (formError) {
+              <p class="form-error">{{ formError }}</p>
+            }
+
+            <div class="form-actions">
+              <button
+                type="button"
+                class="cancel-button"
+                (click)="closeForm()"
+                [disabled]="saving">
+                Cancelar
+              </button>
+
+              <button
+                type="submit"
+                class="save-button"
+                [disabled]="saving || projects.length === 0">
+                {{ saving ? 'Salvando...' : 'Salvar caso de teste' }}
+              </button>
+            </div>
+
+          </form>
+        </section>
+      }
+
       <section class="filter-card">
         <div class="filter-group">
           <label for="projectFilter">Filtrar por projeto</label>

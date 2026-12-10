@@ -22,4 +22,8 @@ export class TestCaseService {
 
     return this.http.get<TestCase[]>(this.apiUrl, { params });
   }
+
+  createTestCase(testCase: Omit<TestCase, 'id'>): Observable<TestCase> {
+    return this.http.post<TestCase>(this.apiUrl, testCase);
+  }
 }
