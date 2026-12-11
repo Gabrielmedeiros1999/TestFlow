@@ -13,14 +13,112 @@
         </div>
       </header>
 
-      <section class="content-card">
-        <h2>Histórico de execuções</h2>
+      <section class="filter-card">
+        <div class="filter-group">
+          <label for="testCaseFilter">Filtrar por caso de teste</label>
 
-        <p>
-          Aqui você poderá registrar execuções dos casos de teste,
-          acompanhar os resultados e consultar observações.
-        </p>
+          <select
+            id="testCaseFilter"
+            [ngModel]="testCaseFilterId"
+            (ngModelChange)="onTestCaseChange($event)">
+
+            <option [ngValue]="null">Todos os casos de teste</option>
+
+            @for (testCase of testCases; track testCase.id) {
+              <option [ngValue]="testCase.id">
+                {{ testCase.title }}
+              </option>
+            }
+
+          </select>
+        </div>
       </section>
+
+      @if (loading) {
+        <div class="message-card">
+          Carregando execuções...
+        </div>
+      }
+
+      @if (errorMessage) {
+        <div class="message-card error-message">
+          {{ errorMessage }}
+
+          <button (click)="loadExecutions()">
+            Tentar novamente
+          </button>
+        </div>
+      }
+
+      @if (!loading && !errorMessage) {
+
+        @if (executions.length === 0) {
+          <div class="empty-state">
+            <h2>Nenhuma execução encontrada</h2>
+            <p>
+              Ainda não existem execuções cadastradas para o filtro selecionado.
+            </p>
+          </div>
+        } @else {
+
+          <div class="results-header">
+            <h2>Histórico de execuções</h2>
+            <span>{{ executions.length }} resultado(s)</span>
+          </div>
+
+          <div class="executions-list">
+
+            @for (execution of executions; track execution.id) {
+
+              <article class="execution-card">
+
+                <div class="execution-header">
+                  <div>
+                    <h3>{{ execution.testCaseTitle }}</h3>
+
+                    <span class="execution-id">
+                      Execução #{{ execution.id }}
+                    </span>
+                  </div>
+
+                  <span
+                    class="status-badge"
+                    [class.status-approved]="execution.status === 'Aprovado'"
+                    [class.status-failed]="execution.status === 'Reprovado'"
+                    [class.status-pending]="execution.status === 'Pendente'">
+                    {{ execution.status }}
+                  </span>
+                </div>
+
+                <div class="execution-info">
+                  <div>
+                    <strong>Data da execução</strong>
+                    <p>
+                      {{ execution.executedAt | date:'dd/MM/yyyy HH:mm' }}
+                    </p>
+                  </div>
+
+                  <div>
+                    <strong>ID do caso de teste</strong>
+                    <p>#{{ execution.testCaseId }}</p>
+                  </div>
+                </div>
+
+                <div class="execution-notes">
+                  <strong>Observações</strong>
+                  <p>
+                    {{ execution.notes || 'Nenhuma observação registrada.' }}
+                  </p>
+                </div>
+
+              </article>
+
+            }
+
+          </div>
+        }
+
+      }
 
     </div>
   </main>
