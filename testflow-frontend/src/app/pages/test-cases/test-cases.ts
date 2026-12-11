@@ -27,6 +27,10 @@ export class TestCases implements OnInit {
   saving = false;
   formError = '';
 
+  editingTestCaseId: number | null = null;
+  deletingTestCaseId: number | null = null;
+  actionMessage = '';
+
   title = '';
   description = '';
   preconditions = '';
@@ -84,22 +88,78 @@ export class TestCases implements OnInit {
     this.loadTestCases();
   }
 
-  openForm(): void {
-    this.showForm = true;
-    this.formError = '';
-    this.selectedProjectId = this.projectFilterId;
+openForm(): void {
+  this.showForm = true;
+  this.formError = '';
+  this.editingTestCaseId = null;
+  this.selectedProjectId = this.projectFilterId;
+}
+
+editTestCase(testCase: TestCase): void {
+  this.showForm = true;
+  this.formError = '';
+  this.actionMessage = '';
+
+  this.editingTestCaseId = testCase.id;
+
+  this.title = testCase.title;
+  this.description = testCase.description ?? '';
+  this.preconditions = testCase.preconditions ?? '';
+  this.steps = testCase.steps;
+  this.expectedResult = testCase.expectedResult;
+  this.selectedProjectId = testCase.projectId;
+}
+
+closeForm(): void {
+  this.showForm = false;
+
+  this.editingTestCaseId = null;
+
+  this.title = '';
+  this.description = '';
+  this.preconditions = '';
+  this.steps = '';
+  this.expectedResult = '';
+  this.selectedProjectId = null;
+
+  this.formError = '';
+}
+
+deleteTestCase(testCase: TestCase): void {
+  const confirmed = window.confirm(
+    `Deseja realmente excluir o caso de teste "${testCase.title}"?`
+  );
+
+  if (!confirmed) {
+    return;
   }
 
-  closeForm(): void {
-    this.showForm = false;
-    this.title = '';
-    this.description = '';
-    this.preconditions = '';
-    this.steps = '';
-    this.expectedResult = '';
-    this.selectedProjectId = null;
-    this.formError = '';
-  }
+  this.deletingTestCaseId = testCase.id;
+  this.actionMessage = '';
+
+  this.testCaseService.deleteTestCase(testCase.id).subscribe({
+    next: () => {
+      this.testCases = this.testCases.filter(
+        tc => tc.id !== testCase.id
+      );
+
+      this.deletingTestCaseId = null;
+      this.actionMessage = 'Caso de teste excluído com sucesso.';
+
+      this.cdr.markForCheck();
+    },
+    error: (error) => {
+      console.error('Erro ao excluir caso de teste:', error);
+
+      this.deletingTestCaseId = null;
+      this.actionMessage =
+        error.error?.message ||
+        'Não foi possível excluir o caso de teste.';
+
+      this.cdr.markForCheck();
+    }
+  });
+}
 
   createTestCase(): void {
     const cleanTitle = this.title.trim();
@@ -131,20 +191,50 @@ export class TestCases implements OnInit {
       return;
     }
 
-    const newTestCase: Omit<TestCase, 'id'> = {
+    const testCaseData: Omit<TestCase, 'id'> = {
       title: cleanTitle,
       description: this.description.trim() || null,
       preconditions: this.preconditions.trim() || null,
       steps: cleanSteps,
       expectedResult: cleanExpectedResult,
-      status: 'Pendente',
+      status: this.editingTestCaseId !== null
+        ? this.testCases.find(tc => tc.id === this.editingTestCaseId)?.status ?? 'Pendente'
+        : 'Pendente',
       projectId: this.selectedProjectId
     };
 
     this.saving = true;
     this.formError = '';
 
-    this.testCaseService.createTestCase(newTestCase).subscribe({
+    if (this.editingTestCaseId !== null) {
+      const id = this.editingTestCaseId;
+
+      this.testCaseService.updateTestCase(id, testCaseData).subscribe({
+        next: () => {
+          this.testCases = this.testCases
+            .filter(tc => tc.id !== id || tc.projectId === testCaseData.projectId)
+            .map(tc => tc.id === id ? { id, ...testCaseData } : tc);
+
+          this.saving = false;
+          this.closeForm();
+          this.cdr.markForCheck();
+        },
+        error: (error) => {
+          console.error('Erro ao atualizar caso de teste:', error);
+
+          this.formError =
+            error.error?.message ||
+            'Não foi possível atualizar o caso de teste.';
+
+          this.saving = false;
+          this.cdr.markForCheck();
+        }
+      });
+
+      return;
+    }
+
+    this.testCaseService.createTestCase(testCaseData).subscribe({
       next: (createdTestCase) => {
         if (
           this.projectFilterId === null ||

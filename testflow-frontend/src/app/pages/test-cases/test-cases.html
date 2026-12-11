@@ -11,6 +11,12 @@
         </div>
       </header>
 
+      @if (actionMessage) {
+        <div class="action-message">
+          {{ actionMessage }}
+        </div>
+      }
+
       <div class="page-actions">
         <button class="add-button" (click)="openForm()">
           + Novo caso de teste
@@ -19,7 +25,9 @@
 
       @if (showForm) {
         <section class="form-card">
-          <h2>Novo caso de teste</h2>
+          <h2>
+            {{ editingTestCaseId !== null ? 'Editar caso de teste' : 'Novo caso de teste' }}
+          </h2>
 
           <form (ngSubmit)="createTestCase()">
 
@@ -119,7 +127,7 @@
                 type="submit"
                 class="save-button"
                 [disabled]="saving || projects.length === 0">
-                {{ saving ? 'Salvando...' : 'Salvar caso de teste' }}
+                {{ saving ? 'Salvando...' : (editingTestCaseId !== null ? 'Salvar alterações' : 'Salvar caso de teste') }}
               </button>
             </div>
 
@@ -228,6 +236,20 @@
                   Projeto #{{ testCase.projectId }}
                 </span>
 
+                <div class="test-case-actions">
+                  <button
+                    class="edit-button"
+                    (click)="editTestCase(testCase)">
+                    Editar
+                  </button>
+
+                  <button
+                    class="delete-button"
+                    (click)="deleteTestCase(testCase)"
+                    [disabled]="deletingTestCaseId === testCase.id">
+                    {{ deletingTestCaseId === testCase.id ? 'Excluindo...' : 'Excluir' }}
+                  </button>
+                </div>
               </article>
 
             }

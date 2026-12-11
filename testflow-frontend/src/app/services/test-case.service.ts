@@ -26,4 +26,18 @@ export class TestCaseService {
   createTestCase(testCase: Omit<TestCase, 'id'>): Observable<TestCase> {
     return this.http.post<TestCase>(this.apiUrl, testCase);
   }
+
+  updateTestCase(
+    id: number,
+    testCase: Omit<TestCase, 'id'>
+  ): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/${id}`, {
+      id,
+      ...testCase
+    });
+  }
+
+  deleteTestCase(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
 }
