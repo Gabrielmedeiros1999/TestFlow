@@ -1,14 +1,12 @@
+
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { TestExecution } from './test-execution.model';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class TestExecutionService {
-
   private apiUrl = 'http://localhost:5067/api/TestExecutions';
 
   constructor(private http: HttpClient) {}
@@ -27,5 +25,16 @@ export class TestExecutionService {
     execution: Omit<TestExecution, 'id' | 'executedAt' | 'testCaseTitle'>
   ): Observable<TestExecution> {
     return this.http.post<TestExecution>(this.apiUrl, execution);
+  }
+
+  updateExecution(
+    id: number,
+    execution: { status: string; notes: string | null }
+  ): Observable<TestExecution> {
+    return this.http.put<TestExecution>(`${this.apiUrl}/${id}`, execution);
+  }
+
+  deleteExecution(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }

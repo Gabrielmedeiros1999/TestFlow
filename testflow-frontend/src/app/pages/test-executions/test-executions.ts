@@ -32,6 +32,12 @@ export class TestExecutions implements OnInit {
   selectedStatus = 'Aprovado';
   notes = '';
 
+  editingExecutionId: number | null = null;
+  editStatus = 'Aprovado';
+  editNotes = '';
+  editError = '';
+  updating = false;
+
   constructor(
     private executionService: TestExecutionService,
     private testCaseService: TestCaseService,
@@ -139,6 +145,92 @@ export class TestExecutions implements OnInit {
           'Não foi possível registrar a execução.';
 
         this.saving = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+    openEditForm(execution: TestExecution): void {
+    this.editingExecutionId = execution.id;
+    this.editStatus = execution.status;
+    this.editNotes = execution.notes ?? '';
+    this.editError = '';
+  }
+
+  closeEditForm(): void {
+    this.editingExecutionId = null;
+    this.editStatus = 'Aprovado';
+    this.editNotes = '';
+    this.editError = '';
+  }
+
+  updateExecution(): void {
+    if (this.editingExecutionId === null) {
+      return;
+    }
+
+    if (!['Pendente', 'Aprovado', 'Reprovado'].includes(this.editStatus)) {
+      this.editError = 'Selecione um status válido.';
+      return;
+    }
+
+    if (this.editNotes.trim().length > 1000) {
+      this.editError = 'As observações devem ter no máximo 1000 caracteres.';
+      return;
+    }
+
+    const updatedExecution = {
+      status: this.editStatus,
+      notes: this.editNotes.trim() || null
+    };
+
+    this.updating = true;
+    this.editError = '';
+
+    this.executionService
+      .updateExecution(this.editingExecutionId, updatedExecution)
+      .subscribe({
+        next: () => {
+          this.updating = false;
+          this.closeEditForm();
+          this.loadExecutions();
+          this.cdr.markForCheck();
+        },
+        error: (error) => {
+          console.error('Erro ao atualizar execução:', error);
+
+          this.editError =
+            error.error?.message || 'Não foi possível atualizar a execução.';
+
+          this.updating = false;
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  deleteExecution(execution: TestExecution): void {
+    const confirmed = window.confirm(
+      `Deseja realmente excluir a execução #${execution.id}?`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.executionService.deleteExecution(execution.id).subscribe({
+      next: () => {
+        if (this.editingExecutionId === execution.id) {
+          this.closeEditForm();
+        }
+
+        this.loadExecutions();
+      },
+      error: (error) => {
+        console.error('Erro ao excluir execução:', error);
+
+        this.errorMessage =
+          error.error?.message || 'Não foi possível excluir a execução.';
+
         this.cdr.markForCheck();
       }
     });

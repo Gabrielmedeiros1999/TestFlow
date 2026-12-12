@@ -347,3 +347,66 @@
     width: 100%;
   }
 }
+
+.edit-form {
+  margin-top: 18px;
+  padding: 20px;
+  background: #0f172a;
+  border: 1px solid #475569;
+  border-radius: 10px;
+}
+
+.edit-form h3 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 17px;
+  color: #f1f5f9;
+}
+
+.execution-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.edit-button,
+.delete-button {
+  padding: 9px 15px;
+  border: none;
+  border-radius: 7px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-button {
+  background: #334155;
+  color: white;
+}
+
+.edit-button:hover {
+  background: #475569;
+}
+
+.delete-button {
+  background: #991b1b;
+  color: white;
+}
+
+.delete-button:hover {
+  background: #b91c1c;
+}
+
+.edit-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+  .execution-actions {
+    flex-direction: column;
+  }
+
+  .execution-actions button {
+    width: 100%;
+  }
+}
