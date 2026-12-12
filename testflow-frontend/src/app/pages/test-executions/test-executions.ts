@@ -24,6 +24,14 @@ export class TestExecutions implements OnInit {
   loading = true;
   errorMessage = '';
 
+  showForm = false;
+  saving = false;
+  formError = '';
+
+  selectedTestCaseId: number | null = null;
+  selectedStatus = 'Aprovado';
+  notes = '';
+
   constructor(
     private executionService: TestExecutionService,
     private testCaseService: TestCaseService,
@@ -73,5 +81,66 @@ export class TestExecutions implements OnInit {
   onTestCaseChange(testCaseId: number | null): void {
     this.testCaseFilterId = testCaseId;
     this.loadExecutions();
+  }
+
+  openForm(): void {
+    this.showForm = true;
+    this.formError = '';
+    this.selectedTestCaseId = this.testCaseFilterId;
+    this.selectedStatus = 'Aprovado';
+    this.notes = '';
+  }
+
+  closeForm(): void {
+    this.showForm = false;
+    this.selectedTestCaseId = null;
+    this.selectedStatus = 'Aprovado';
+    this.notes = '';
+    this.formError = '';
+  }
+
+  createExecution(): void {
+    if (this.selectedTestCaseId === null) {
+      this.formError = 'Selecione um caso de teste.';
+      return;
+    }
+
+    if (!['Pendente', 'Aprovado', 'Reprovado'].includes(this.selectedStatus)) {
+      this.formError = 'Selecione um status válido.';
+      return;
+    }
+
+    if (this.notes.trim().length > 1000) {
+      this.formError = 'As observações devem ter no máximo 1000 caracteres.';
+      return;
+    }
+
+    const newExecution = {
+      testCaseId: this.selectedTestCaseId,
+      status: this.selectedStatus,
+      notes: this.notes.trim() || null
+    };
+
+    this.saving = true;
+    this.formError = '';
+
+    this.executionService.createExecution(newExecution).subscribe({
+      next: () => {
+        this.saving = false;
+        this.closeForm();
+        this.loadExecutions();
+        this.cdr.markForCheck();
+      },
+      error: (error) => {
+        console.error('Erro ao registrar execução:', error);
+
+        this.formError =
+          error.error?.message ||
+          'Não foi possível registrar a execução.';
+
+        this.saving = false;
+        this.cdr.markForCheck();
+      }
+    });
   }
 }

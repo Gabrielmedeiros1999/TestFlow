@@ -22,4 +22,10 @@ export class TestExecutionService {
 
     return this.http.get<TestExecution[]>(this.apiUrl, { params });
   }
+
+  createExecution(
+    execution: Omit<TestExecution, 'id' | 'executedAt' | 'testCaseTitle'>
+  ): Observable<TestExecution> {
+    return this.http.post<TestExecution>(this.apiUrl, execution);
+  }
 }

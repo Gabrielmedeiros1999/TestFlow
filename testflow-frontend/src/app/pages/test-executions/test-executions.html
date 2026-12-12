@@ -13,6 +13,97 @@
         </div>
       </header>
 
+      <div class="page-actions">
+        <button
+          class="add-button"
+          (click)="openForm()"
+          [disabled]="testCases.length === 0">
+          + Nova execução
+        </button>
+      </div>
+
+      @if (showForm) {
+        <section class="form-card">
+          <h2>Registrar execução</h2>
+
+          <form (ngSubmit)="createExecution()">
+
+            <div class="form-group">
+              <label for="selectedTestCase">Caso de teste *</label>
+
+              <select
+                id="selectedTestCase"
+                name="selectedTestCase"
+                [(ngModel)]="selectedTestCaseId"
+                required>
+
+                <option [ngValue]="null">
+                  Selecione um caso de teste
+                </option>
+
+                @for (testCase of testCases; track testCase.id) {
+                  <option [ngValue]="testCase.id">
+                    {{ testCase.title }}
+                  </option>
+                }
+
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="selectedStatus">Resultado da execução *</label>
+
+              <select
+                id="selectedStatus"
+                name="selectedStatus"
+                [(ngModel)]="selectedStatus"
+                required>
+
+                <option value="Aprovado">Aprovado</option>
+                <option value="Reprovado">Reprovado</option>
+                <option value="Pendente">Pendente</option>
+
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="notes">Observações</label>
+
+              <textarea
+                id="notes"
+                name="notes"
+                [(ngModel)]="notes"
+                maxlength="1000"
+                rows="4"
+                placeholder="Descreva o resultado observado durante o teste...">
+              </textarea>
+            </div>
+
+            @if (formError) {
+              <p class="form-error">{{ formError }}</p>
+            }
+
+            <div class="form-actions">
+              <button
+                type="button"
+                class="cancel-button"
+                (click)="closeForm()"
+                [disabled]="saving">
+                Cancelar
+              </button>
+
+              <button
+                type="submit"
+                class="save-button"
+                [disabled]="saving || testCases.length === 0">
+                {{ saving ? 'Registrando...' : 'Registrar execução' }}
+              </button>
+            </div>
+
+          </form>
+        </section>
+      }
+
       <section class="filter-card">
         <div class="filter-group">
           <label for="testCaseFilter">Filtrar por caso de teste</label>
