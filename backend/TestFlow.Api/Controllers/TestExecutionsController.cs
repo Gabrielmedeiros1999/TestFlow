@@ -120,9 +120,6 @@ public async Task<IActionResult> GetExecutionById(int id)
             return NotFound("Execução não encontrada.");
         }
 
-        var testCase = await _context.TestCases
-            .FirstOrDefaultAsync(tc => tc.Id == execution.TestCaseId);
-
         if (updatedExecution.Status != "Pendente"
             && updatedExecution.Status != "Aprovado"
             && updatedExecution.Status != "Reprovado")
@@ -135,9 +132,18 @@ public async Task<IActionResult> GetExecutionById(int id)
         execution.Status = updatedExecution.Status;
         execution.Notes = updatedExecution.Notes;
 
+        var latestExecution = await _context.TestExecutions
+            .Where(e => e.TestCaseId == execution.TestCaseId)
+            .OrderByDescending(e => e.ExecutedAt)
+            .ThenByDescending(e => e.Id)
+            .FirstOrDefaultAsync();
+
+        var testCase = await _context.TestCases
+            .FirstOrDefaultAsync(tc => tc.Id == execution.TestCaseId);
+
         if (testCase != null)
         {
-            testCase.Status = updatedExecution.Status;
+            testCase.Status = latestExecution?.Status ?? "Pendente";
         }
 
         await _context.SaveChangesAsync();
@@ -154,6 +160,22 @@ public async Task<IActionResult> GetExecutionById(int id)
         if (execution == null)
         {
             return NotFound("Execução não encontrada.");
+        }
+
+        var testCaseId = execution.TestCaseId;
+
+        var latestExecution = await _context.TestExecutions
+            .Where(e => e.TestCaseId == testCaseId && e.Id != id)
+            .OrderByDescending(e => e.ExecutedAt)
+            .ThenByDescending(e => e.Id)
+            .FirstOrDefaultAsync();
+
+        var testCase = await _context.TestCases
+            .FirstOrDefaultAsync(tc => tc.Id == testCaseId);
+
+        if (testCase != null)
+        {
+            testCase.Status = latestExecution?.Status ?? "Pendente";
         }
 
         _context.TestExecutions.Remove(execution);
