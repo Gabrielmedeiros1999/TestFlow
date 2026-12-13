@@ -8,10 +8,11 @@ import { TestCase } from '../../services/test-case.model';
 import { DatePipe } from '@angular/common';
 import { TestExecutionService } from '../../services/test-execution.service';
 import { TestExecution } from '../../services/test-execution.model';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-test-case-details',
-  imports: [Sidebar, RouterLink, DatePipe],
+  imports: [Sidebar, RouterLink, DatePipe, FormsModule],
   templateUrl: './test-case-details.html',
   styleUrl: './test-case-details.css'
 })
@@ -22,6 +23,11 @@ export class TestCaseDetails implements OnInit {
   executionError = '';
   loading = true;
   errorMessage = '';
+  showExecutionForm = false;
+  savingExecution = false;
+  newExecutionStatus = 'Aprovado';
+  newExecutionNotes = '';
+  newExecutionError = '';
 
   constructor(
     private route: ActivatedRoute,
@@ -59,6 +65,67 @@ export class TestCaseDetails implements OnInit {
             : 'Não foi possível carregar os detalhes do caso de teste.';
 
         this.loading = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+    openExecutionForm(): void {
+    this.showExecutionForm = true;
+    this.newExecutionStatus = 'Aprovado';
+    this.newExecutionNotes = '';
+    this.newExecutionError = '';
+  }
+
+  closeExecutionForm(): void {
+    this.showExecutionForm = false;
+    this.newExecutionStatus = 'Aprovado';
+    this.newExecutionNotes = '';
+    this.newExecutionError = '';
+  }
+
+  createExecution(): void {
+    if (!this.testCase) {
+      return;
+    }
+
+    if (!['Pendente', 'Aprovado', 'Reprovado'].includes(this.newExecutionStatus)) {
+      this.newExecutionError = 'Selecione um status válido.';
+      return;
+    }
+
+    if (this.newExecutionNotes.trim().length > 1000) {
+      this.newExecutionError = 'As observações devem ter no máximo 1000 caracteres.';
+      return;
+    }
+
+    const execution = {
+      testCaseId: this.testCase.id,
+      status: this.newExecutionStatus,
+      notes: this.newExecutionNotes.trim() || null
+    };
+
+    this.savingExecution = true;
+    this.newExecutionError = '';
+
+    this.executionService.createExecution(execution).subscribe({
+      next: () => {
+        this.savingExecution = false;
+        this.closeExecutionForm();
+        this.loadExecutions(this.testCase!.id);
+
+        // Atualiza o status exibido nos detalhes.
+        this.loadTestCase(this.testCase!.id);
+
+        this.cdr.markForCheck();
+      },
+      error: (error) => {
+        console.error('Erro ao registrar execução:', error);
+
+        this.newExecutionError =
+          error.error?.message || 'Não foi possível registrar a execução.';
+
+        this.savingExecution = false;
         this.cdr.markForCheck();
       }
     });

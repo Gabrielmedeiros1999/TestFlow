@@ -82,6 +82,71 @@
             </span>
         </div>
 
+        <div class="history-actions">
+        <button
+            class="add-execution-button"
+            (click)="openExecutionForm()">
+            + Registrar execução
+        </button>
+        </div>
+
+        @if (showExecutionForm) {
+        <div class="new-execution-form">
+            <h3>Nova execução</h3>
+
+            <form (ngSubmit)="createExecution()">
+            <div class="form-group">
+                <label for="newExecutionStatus">Resultado da execução *</label>
+
+                <select
+                id="newExecutionStatus"
+                name="newExecutionStatus"
+                [(ngModel)]="newExecutionStatus"
+                required>
+                <option value="Aprovado">Aprovado</option>
+                <option value="Reprovado">Reprovado</option>
+                <option value="Pendente">Pendente</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="newExecutionNotes">Observações</label>
+
+                <textarea
+                id="newExecutionNotes"
+                name="newExecutionNotes"
+                [(ngModel)]="newExecutionNotes"
+                maxlength="1000"
+                rows="3"
+                placeholder="Descreva o resultado observado...">
+                </textarea>
+            </div>
+
+            @if (newExecutionError) {
+                <p class="history-error">{{ newExecutionError }}</p>
+            }
+
+            <div class="form-actions">
+                <button
+                type="button"
+                class="cancel-button"
+                (click)="closeExecutionForm()"
+                [disabled]="savingExecution">
+                Cancelar
+                </button>
+
+                <button
+                type="submit"
+                class="save-execution-button"
+                [disabled]="savingExecution">
+                {{ savingExecution ? 'Registrando...' : 'Registrar execução' }}
+                </button>
+            </div>
+            </form>
+        </div>
+        }
+
+
         @if (loadingExecutions) {
             <p class="history-message">Carregando histórico...</p>
         }

@@ -265,3 +265,111 @@
     flex-direction: column;
   }
 }
+
+
+.history-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 20px;
+}
+
+.add-execution-button,
+.save-execution-button {
+  padding: 10px 16px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add-execution-button:hover,
+.save-execution-button:hover {
+  background: #1d4ed8;
+}
+
+.new-execution-form {
+  padding: 22px;
+  margin-bottom: 25px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.new-execution-form h3 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 17px;
+}
+
+.new-execution-form .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.new-execution-form label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.new-execution-form select,
+.new-execution-form textarea {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+}
+
+.new-execution-form textarea {
+  resize: vertical;
+}
+
+.new-execution-form select:focus,
+.new-execution-form textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+.new-execution-form .form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.new-execution-form .cancel-button {
+  padding: 10px 16px;
+  background: #475569;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.new-execution-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+  .history-actions {
+    justify-content: stretch;
+  }
+
+  .add-execution-button {
+    width: 100%;
+  }
+
+  .new-execution-form .form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .new-execution-form .form-actions button {
+    width: 100%;
+  }
+}
