@@ -1,0 +1,73 @@
+
+<div class="details-container">
+  <app-sidebar></app-sidebar>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <h1>Detalhes do caso de teste</h1>
+        <p>Visualize as informações do cenário de teste.</p>
+      </div>
+
+      <a routerLink="/test-cases" class="back-button">
+        Voltar
+      </a>
+    </header>
+
+    @if (loading) {
+      <div class="state-message">
+        Carregando detalhes...
+      </div>
+    }
+
+    @if (errorMessage) {
+      <div class="error-card">
+        {{ errorMessage }}
+      </div>
+    }
+
+    @if (testCase) {
+      <section class="details-card">
+        <div class="details-heading">
+          <div>
+            <span class="case-id">Caso #{{ testCase.id }}</span>
+            <h2>{{ testCase.title }}</h2>
+          </div>
+
+          <span
+            class="status-badge"
+            [class.pending]="testCase.status === 'Pendente'"
+            [class.approved]="testCase.status === 'Aprovado'"
+            [class.failed]="testCase.status === 'Reprovado'">
+            {{ testCase.status }}
+          </span>
+        </div>
+
+        <div class="detail-section">
+          <h3>Descrição</h3>
+          <p>{{ testCase.description || 'Nenhuma descrição informada.' }}</p>
+        </div>
+
+        <div class="detail-section">
+          <h3>Pré-condições</h3>
+          <p>{{ testCase.preconditions || 'Nenhuma pré-condição informada.' }}</p>
+        </div>
+
+        <div class="detail-section">
+          <h3>Passos para execução</h3>
+          <p class="preserve-lines">{{ testCase.steps }}</p>
+        </div>
+
+        <div class="detail-section">
+          <h3>Resultado esperado</h3>
+          <p>{{ testCase.expectedResult }}</p>
+        </div>
+
+        <div class="detail-section">
+          <h3>Projeto vinculado</h3>
+          <p>Projeto #{{ testCase.projectId }}</p>
+        </div>
+      </section>
+    }
+  </main>
+</div>

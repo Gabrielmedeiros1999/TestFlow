@@ -12,17 +12,20 @@ export class TestCaseService {
   private apiUrl = 'http://localhost:5067/api/TestCases';
 
   constructor(private http: HttpClient) {}
-
+ 
   getTestCases(projectId?: number): Observable<TestCase[]> {
     let params = new HttpParams();
-
+    
     if (projectId !== undefined) {
       params = params.set('projectId', projectId);
     }
-
+    
     return this.http.get<TestCase[]>(this.apiUrl, { params });
   }
-
+  
+  getTestCaseById(id: number): Observable<TestCase> {
+    return this.http.get<TestCase>(`${this.apiUrl}/${id}`);
+  }
   createTestCase(testCase: Omit<TestCase, 'id'>): Observable<TestCase> {
     return this.http.post<TestCase>(this.apiUrl, testCase);
   }

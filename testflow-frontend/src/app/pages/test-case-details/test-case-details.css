@@ -1,0 +1,153 @@
+
+* {
+  box-sizing: border-box;
+}
+
+.details-container {
+  display: flex;
+  min-height: 100vh;
+  background: #f4f6fa;
+  color: #1e293b;
+  font-family: Arial, sans-serif;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  padding: 30px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.topbar p {
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.back-button {
+  padding: 10px 16px;
+  background: #334155;
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.back-button:hover {
+  background: #475569;
+}
+
+.details-card {
+  background: white;
+  padding: 28px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.details-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.case-id {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.details-heading h2 {
+  margin: 8px 0 0;
+  font-size: 22px;
+}
+
+.status-badge {
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-badge.pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-badge.approved {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-badge.failed {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.detail-section {
+  padding: 20px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.detail-section:last-child {
+  border-bottom: none;
+}
+
+.detail-section h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.detail-section p {
+  margin: 0;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.preserve-lines {
+  white-space: pre-line;
+}
+
+.state-message,
+.error-card {
+  padding: 20px;
+  background: white;
+  border-radius: 10px;
+}
+
+.error-card {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+@media (max-width: 650px) {
+  .main-content {
+    padding: 20px;
+  }
+
+  .topbar,
+  .details-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .details-card {
+    padding: 20px;
+  }
+}
