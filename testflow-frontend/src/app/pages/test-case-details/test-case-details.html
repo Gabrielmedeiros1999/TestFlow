@@ -68,6 +68,65 @@
           <p>Projeto #{{ testCase.projectId }}</p>
         </div>
       </section>
+
+    <section class="history-card">
+        <div class="history-heading">
+            <div>
+            <h2>Histórico de execuções</h2>
+            <p>Acompanhe os resultados das execuções deste caso de teste.</p>
+            </div>
+
+            <span class="execution-count">
+            {{ executions.length }}
+            {{ executions.length === 1 ? 'execução' : 'execuções' }}
+            </span>
+        </div>
+
+        @if (loadingExecutions) {
+            <p class="history-message">Carregando histórico...</p>
+        }
+
+        @if (executionError) {
+            <p class="history-error">{{ executionError }}</p>
+        }
+
+        @if (!loadingExecutions && !executionError && executions.length === 0) {
+            <div class="empty-history">
+            <p>Nenhuma execução registrada para este caso de teste.</p>
+            </div>
+        }
+
+        @if (!loadingExecutions && executions.length > 0) {
+            <div class="history-list">
+            @for (execution of executions; track execution.id) {
+                <article class="history-item">
+                <div class="history-item-heading">
+                    <div>
+                    <strong>Execução #{{ execution.id }}</strong>
+                    <span class="execution-date">
+                        {{ execution.executedAt | date:'dd/MM/yyyy HH:mm' }}
+                    </span>
+                    </div>
+
+                    <span
+                    class="status-badge"
+                    [class.pending]="execution.status === 'Pendente'"
+                    [class.approved]="execution.status === 'Aprovado'"
+                    [class.failed]="execution.status === 'Reprovado'">
+                    {{ execution.status }}
+                    </span>
+                </div>
+
+                <div class="execution-notes">
+                    <strong>Observações</strong>
+                    <p>{{ execution.notes || 'Nenhuma observação registrada.' }}</p>
+                </div>
+                </article>
+            }
+            </div>
+        }
+    </section>
+
     }
   </main>
 </div>
