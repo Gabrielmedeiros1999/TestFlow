@@ -237,6 +237,12 @@
                 </span>
 
                 <div class="test-case-actions">
+                  <a
+                    class="details-button"
+                    [routerLink]="['/test-cases', testCase.id]">
+                    Ver detalhes
+                  </a>
+
                   <button
                     class="edit-button"
                     (click)="editTestCase(testCase)">

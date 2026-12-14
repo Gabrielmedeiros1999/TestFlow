@@ -6,10 +6,11 @@ import { TestCaseService } from '../../services/test-case.service';
 import { TestCase } from '../../services/test-case.model';
 import { ProjectService } from '../../services/project.service';
 import { Project } from '../../services/project.model';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-test-cases',
-  imports: [Sidebar, FormsModule],
+  imports: [Sidebar, FormsModule, RouterLink],
   templateUrl: './test-cases.html',
   styleUrl: './test-cases.css'
 })
