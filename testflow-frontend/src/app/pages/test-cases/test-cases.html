@@ -137,6 +137,17 @@
 
       <section class="filter-card">
         <div class="filter-group">
+          <label for="searchTerm">Buscar por título</label>
+
+          <input
+            id="searchTerm"
+            type="text"
+            name="searchTerm"
+            [(ngModel)]="searchTerm"
+            placeholder="Digite o título do caso de teste...">
+        </div>
+
+        <div class="filter-group">
           <label for="projectFilter">Filtrar por projeto</label>
 
           <select
@@ -154,6 +165,7 @@
 
           </select>
         </div>
+
       </section>
 
       @if (loading) {
@@ -171,24 +183,24 @@
 
       @if (!loading && !errorMessage) {
 
-        @if (testCases.length === 0) {
+        @if (filteredTestCases.length === 0) {
           <div class="empty-state">
             <h2>Nenhum caso de teste encontrado</h2>
             <p>
-              Ainda não existem casos de teste cadastrados
-              para o filtro selecionado.
+              Não existem casos de teste correspondentes à busca
+              ou ao filtro selecionado.
             </p>
           </div>
         } @else {
 
           <div class="results-header">
             <h2>Casos cadastrados</h2>
-            <span>{{ testCases.length }} resultado(s)</span>
+            <span>{{ filteredTestCases.length }} resultado(s)</span>
           </div>
 
           <div class="test-cases-list">
 
-            @for (testCase of testCases; track testCase.id) {
+            @for (testCase of filteredTestCases; track testCase.id) {
 
               <article class="test-case-card">
 

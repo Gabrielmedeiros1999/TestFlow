@@ -18,6 +18,19 @@ export class TestCases implements OnInit {
 
   testCases: TestCase[] = [];
   projects: Project[] = [];
+  searchTerm = '';
+
+  get filteredTestCases(): TestCase[] {
+    const search = this.searchTerm.trim().toLowerCase();
+
+    if (!search) {
+      return this.testCases;
+    }
+
+    return this.testCases.filter(testCase =>
+      testCase.title.toLowerCase().includes(search)
+    );
+  }
 
   projectFilterId: number | null = null;
 
