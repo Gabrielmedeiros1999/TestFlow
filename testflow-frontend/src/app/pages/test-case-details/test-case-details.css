@@ -373,3 +373,127 @@
     width: 100%;
   }
 }
+
+
+.execution-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.edit-button,
+.delete-button {
+  padding: 9px 15px;
+  border: none;
+  border-radius: 7px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-button {
+  background: #334155;
+  color: white;
+}
+
+.edit-button:hover {
+  background: #475569;
+}
+
+.delete-button {
+  background: #991b1b;
+  color: white;
+}
+
+.delete-button:hover {
+  background: #b91c1c;
+}
+
+.edit-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.edit-execution-form {
+  margin-top: 18px;
+  padding: 20px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+}
+
+.edit-execution-form h3 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 17px;
+}
+
+.edit-execution-form .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.edit-execution-form label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.edit-execution-form select,
+.edit-execution-form textarea {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+}
+
+.edit-execution-form textarea {
+  resize: vertical;
+}
+
+.edit-execution-form select:focus,
+.edit-execution-form textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+.edit-execution-form .form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.edit-execution-form .cancel-button {
+  padding: 10px 16px;
+  background: #475569;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.edit-execution-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+  .execution-actions {
+    flex-direction: column;
+  }
+
+  .execution-actions button {
+    width: 100%;
+  }
+
+  .edit-execution-form .form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .edit-execution-form .form-actions button {
+    width: 100%;
+  }
+}

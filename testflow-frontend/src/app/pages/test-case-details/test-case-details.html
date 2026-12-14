@@ -186,6 +186,77 @@
                     <strong>Observações</strong>
                     <p>{{ execution.notes || 'Nenhuma observação registrada.' }}</p>
                 </div>
+                <div class="execution-actions">
+                  <button
+                    class="edit-button"
+                    (click)="openEditExecutionForm(execution)"
+                    [disabled]="editingExecutionId !== null">
+                    Editar
+                  </button>
+
+                  <button
+                    class="delete-button"
+                    (click)="deleteExecution(execution)">
+                    Excluir
+                  </button>
+                </div>
+
+                @if (editingExecutionId === execution.id) {
+                  <div class="edit-execution-form">
+                    <h3>Editar execução #{{ execution.id }}</h3>
+
+                    <form (ngSubmit)="updateExecution()">
+                      <div class="form-group">
+                        <label for="editStatus">Resultado da execução</label>
+
+                        <select
+                          id="editStatus"
+                          name="editStatus"
+                          [(ngModel)]="editStatus"
+                          required>
+                          <option value="Aprovado">Aprovado</option>
+                          <option value="Reprovado">Reprovado</option>
+                          <option value="Pendente">Pendente</option>
+                        </select>
+                      </div>
+
+                      <div class="form-group">
+                        <label for="editNotes">Observações</label>
+
+                        <textarea
+                          id="editNotes"
+                          name="editNotes"
+                          [(ngModel)]="editNotes"
+                          maxlength="1000"
+                          rows="3"
+                          placeholder="Atualize as observações...">
+                        </textarea>
+                      </div>
+
+                      @if (editError) {
+                        <p class="history-error">{{ editError }}</p>
+                      }
+
+                      <div class="form-actions">
+                        <button
+                          type="button"
+                          class="cancel-button"
+                          (click)="closeEditExecutionForm()"
+                          [disabled]="updatingExecution">
+                          Cancelar
+                        </button>
+
+                        <button
+                          type="submit"
+                          class="save-execution-button"
+                          [disabled]="updatingExecution">
+                          {{ updatingExecution ? 'Salvando...' : 'Salvar alterações' }}
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                }
+                
                 </article>
             }
             </div>
