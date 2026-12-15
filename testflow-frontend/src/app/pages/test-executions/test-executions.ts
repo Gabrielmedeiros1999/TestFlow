@@ -19,7 +19,18 @@ export class TestExecutions implements OnInit {
   executions: TestExecution[] = [];
   testCases: TestCase[] = [];
 
+  get filteredExecutions(): TestExecution[] {
+    if (!this.statusFilter) {
+      return this.executions;
+    }
+
+    return this.executions.filter(
+      execution => execution.status === this.statusFilter
+    );
+  }
+
   testCaseFilterId: number | null = null;
+  statusFilter = '';
 
   loading = true;
   errorMessage = '';

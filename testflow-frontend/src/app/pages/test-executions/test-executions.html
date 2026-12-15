@@ -123,6 +123,23 @@
 
           </select>
         </div>
+
+        <div class="filter-group">
+          <label for="statusFilter">Filtrar por status</label>
+
+          <select
+            id="statusFilter"
+            name="statusFilter"
+            [(ngModel)]="statusFilter">
+
+            <option value="">Todos os status</option>
+            <option value="Pendente">Pendente</option>
+            <option value="Aprovado">Aprovado</option>
+            <option value="Reprovado">Reprovado</option>
+
+          </select>
+        </div>
+
       </section>
 
       @if (loading) {
@@ -143,7 +160,7 @@
 
       @if (!loading && !errorMessage) {
 
-        @if (executions.length === 0) {
+        @if (filteredExecutions.length === 0) {
           <div class="empty-state">
             <h2>Nenhuma execução encontrada</h2>
             <p>
@@ -154,12 +171,12 @@
 
           <div class="results-header">
             <h2>Histórico de execuções</h2>
-            <span>{{ executions.length }} resultado(s)</span>
+            <span>{{ filteredExecutions.length }} resultado(s)</span>
           </div>
 
           <div class="executions-list">
 
-            @for (execution of executions; track execution.id) {
+            @for (execution of filteredExecutions; track execution.id) {
 
               @if (editingExecutionId === execution.id) {
                 <div class="edit-form">
