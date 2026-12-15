@@ -125,3 +125,52 @@
     font-size: 23px;
   }
 }
+
+.chart-section {
+  margin-top: 40px;
+}
+
+.chart-card {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 380px;
+  padding: 25px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+}
+
+.chart-container {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  height: 330px;
+}
+
+.chart-empty {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.chart-empty h3 {
+  color: #334155;
+  font-size: 17px;
+}
+
+.chart-empty p {
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+@media (max-width: 650px) {
+  .chart-card {
+    padding: 15px;
+    min-height: 300px;
+  }
+
+  .chart-container {
+    height: 280px;
+  }
+}

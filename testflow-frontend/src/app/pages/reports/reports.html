@@ -120,6 +120,29 @@
           </div>
         </section>
 
+        <section class="report-section chart-section">
+          <h2>Distribuição dos resultados das execuções</h2>
+
+          <div class="chart-card">
+            @if (summary.totalExecutions > 0) {
+              <div class="chart-container">
+                <canvas
+                  baseChart
+                  [type]="'doughnut'"
+                  [data]="executionChartData"
+                  [options]="executionChartOptions">
+                </canvas>
+              </div>
+            } @else {
+              <div class="chart-empty">
+                <h3>Nenhuma execução registrada</h3>
+                <p>
+                  Registre uma execução para visualizar a distribuição dos resultados.
+                </p>
+              </div>
+            }
+          </div>
+        </section>
       }
 
     </div>
