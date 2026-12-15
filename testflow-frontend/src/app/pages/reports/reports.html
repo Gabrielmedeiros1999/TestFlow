@@ -1,0 +1,127 @@
+
+<div class="app-layout">
+  <app-sidebar></app-sidebar>
+
+  <main class="main-content">
+    <div class="reports-page">
+
+      <header class="page-header">
+        <div>
+          <h1>Relatórios</h1>
+          <p>
+            Acompanhe os resultados e o desempenho dos testes.
+          </p>
+        </div>
+      </header>
+
+      @if (loading) {
+        <div class="message-card">
+          Carregando relatório...
+        </div>
+      }
+
+      @if (errorMessage) {
+        <div class="message-card error-message">
+          {{ errorMessage }}
+
+          <button (click)="loadReport()">
+            Tentar novamente
+          </button>
+        </div>
+      }
+
+      @if (!loading && !errorMessage && summary) {
+
+        <section class="report-section">
+          <h2>Resumo das execuções</h2>
+
+          <div class="stats-grid">
+
+            <article class="stat-card">
+              <span class="stat-label">Total de execuções</span>
+              <strong>{{ summary.totalExecutions }}</strong>
+              <span class="stat-description">
+                Execuções registradas
+              </span>
+            </article>
+
+            <article class="stat-card approved">
+              <span class="stat-label">Aprovadas</span>
+              <strong>{{ summary.approvedExecutions }}</strong>
+              <span class="stat-description">
+                Testes aprovados
+              </span>
+            </article>
+
+            <article class="stat-card failed">
+              <span class="stat-label">Reprovadas</span>
+              <strong>{{ summary.failedExecutions }}</strong>
+              <span class="stat-description">
+                Testes com falhas
+              </span>
+            </article>
+
+            <article class="stat-card pending">
+              <span class="stat-label">Pendentes</span>
+              <strong>{{ summary.pendingExecutions }}</strong>
+              <span class="stat-description">
+                Aguardando execução
+              </span>
+            </article>
+
+            <article class="stat-card rate">
+              <span class="stat-label">Taxa de aprovação</span>
+              <strong>{{ summary.executionApprovalRate | number:'1.1-1' }}%</strong>
+              <span class="stat-description">
+                Aprovação sobre o total de execuções
+              </span>
+            </article>
+
+          </div>
+        </section>
+
+        <section class="report-section">
+          <h2>Resumo dos casos de teste</h2>
+
+          <div class="stats-grid">
+
+            <article class="stat-card">
+              <span class="stat-label">Total de casos</span>
+              <strong>{{ summary.totalTestCases }}</strong>
+              <span class="stat-description">
+                Casos cadastrados
+              </span>
+            </article>
+
+            <article class="stat-card approved">
+              <span class="stat-label">Aprovados</span>
+              <strong>{{ summary.approvedTests }}</strong>
+              <span class="stat-description">
+                Casos aprovados
+              </span>
+            </article>
+
+            <article class="stat-card failed">
+              <span class="stat-label">Reprovados</span>
+              <strong>{{ summary.failedTests }}</strong>
+              <span class="stat-description">
+                Casos reprovados
+              </span>
+            </article>
+
+            <article class="stat-card pending">
+              <span class="stat-label">Pendentes</span>
+              <strong>{{ summary.pendingTests }}</strong>
+              <span class="stat-description">
+                Casos aguardando execução
+              </span>
+            </article>
+
+          </div>
+        </section>
+
+      }
+
+    </div>
+  </main>
+</div>
