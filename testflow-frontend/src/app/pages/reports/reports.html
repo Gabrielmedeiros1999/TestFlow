@@ -12,6 +12,12 @@
             Acompanhe os resultados e o desempenho dos testes.
           </p>
         </div>
+          <button
+            class="export-button"
+            (click)="exportPdf()"
+            [disabled]="loading || !summary">
+            Exportar PDF
+          </button>
       </header>
 
       @if (loading) {
