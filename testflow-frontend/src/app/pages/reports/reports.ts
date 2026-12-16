@@ -8,6 +8,9 @@ import { DecimalPipe } from '@angular/common';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartData, ChartOptions } from 'chart.js';
 import { jsPDF } from 'jspdf';
+import { TestExecutionService } from '../../services/test-execution.service';
+import { TestExecution } from '../../services/test-execution.model';
+import autoTable from 'jspdf-autotable';
 
 @Component({
   selector: 'app-reports',
@@ -21,6 +24,7 @@ export class Reports implements OnInit {
 
   loading = true;
   errorMessage = '';
+  executions: TestExecution[] = [];
 
   executionChartData: ChartData<'doughnut', number[], string> = {
     labels: ['Aprovadas', 'Reprovadas', 'Pendentes'],
@@ -45,6 +49,7 @@ export class Reports implements OnInit {
 
   constructor(
     private dashboardService: DashboardService,
+    private executionService: TestExecutionService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -75,8 +80,23 @@ export class Reports implements OnInit {
           ]
         };
 
-        this.loading = false;
-        this.cdr.markForCheck();
+        this.executionService.getExecutions().subscribe({
+          next: (executions) => {
+            this.executions = executions;
+
+            this.loading = false;
+            this.cdr.markForCheck();
+          },
+          error: (error) => {
+            console.error('Erro ao carregar execuções:', error);
+
+            this.errorMessage =
+              'Não foi possível carregar o histórico de execuções.';
+
+            this.loading = false;
+            this.cdr.markForCheck();
+          }
+        });
       },
       error: (error) => {
         console.error('Erro ao carregar relatório:', error);
@@ -89,6 +109,7 @@ export class Reports implements OnInit {
       }
     });
   }
+  
   exportPdf(): void {
     if (!this.summary) {
       return;
@@ -97,105 +118,191 @@ export class Reports implements OnInit {
     const doc = new jsPDF();
 
     const margin = 20;
-    let y = 20;
+    const pageWidth = doc.internal.pageSize.getWidth();
 
+    // Cabeçalho
+    doc.setFillColor(17, 24, 39);
+    doc.rect(0, 0, pageWidth, 42, 'F');
+
+    doc.setTextColor(255, 255, 255);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(18);
-    doc.text('TestFlow - Relatorio de Testes', margin, y);
-
-    y += 12;
+    doc.setFontSize(22);
+    doc.text('TestFlow', margin, 19);
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(10);
+    doc.text('Relatorio de qualidade e testes', margin, 29);
+
+    doc.setFontSize(9);
     doc.text(
-      `Data de geracao: ${new Date().toLocaleDateString('pt-BR')}`,
+      `Gerado em: ${new Date().toLocaleDateString('pt-BR')}`,
       margin,
-      y
+      36
     );
 
-    y += 18;
+    let y = 58;
 
+    const drawCard = (
+      x: number,
+      yPosition: number,
+      title: string,
+      value: string,
+      color: [number, number, number]
+    ) => {
+      doc.setFillColor(248, 250, 252);
+      doc.roundedRect(x, yPosition, 78, 27, 3, 3, 'F');
+
+      doc.setFillColor(...color);
+      doc.rect(x, yPosition, 2, 27, 'F');
+
+      doc.setTextColor(100, 116, 139);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.text(title, x + 7, yPosition + 9);
+
+      doc.setTextColor(30, 41, 59);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(16);
+      doc.text(value, x + 7, yPosition + 21);
+    };
+
+    // Resumo das execuções
+    doc.setTextColor(30, 41, 59);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(14);
     doc.text('Resumo das execucoes', margin, y);
 
-    y += 10;
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(11);
-
-    doc.text(
-      `Total de execucoes: ${this.summary.totalExecutions}`,
-      margin,
-      y
-    );
     y += 8;
 
-    doc.text(
-      `Aprovadas: ${this.summary.approvedExecutions}`,
-      margin,
-      y
-    );
-    y += 8;
+    drawCard(margin, y, 'Total de execucoes',
+      String(this.summary.totalExecutions), [37, 99, 235]);
 
-    doc.text(
-      `Reprovadas: ${this.summary.failedExecutions}`,
-      margin,
-      y
-    );
-    y += 8;
+    drawCard(margin + 83, y, 'Aprovadas',
+      String(this.summary.approvedExecutions), [22, 163, 74]);
 
-    doc.text(
-      `Pendentes: ${this.summary.pendingExecutions}`,
-      margin,
-      y
-    );
-    y += 8;
+    drawCard(margin + 166, y, 'Reprovadas',
+      String(this.summary.failedExecutions), [220, 38, 38]);
 
-    doc.text(
-      `Taxa de aprovacao: ${this.summary.executionApprovalRate.toFixed(1)}%`,
-      margin,
-      y
-    );
+    y += 35;
 
-    y += 18;
+    drawCard(margin, y, 'Pendentes',
+      String(this.summary.pendingExecutions), [217, 119, 6]);
 
+    drawCard(margin + 83, y, 'Taxa de aprovacao',
+      `${this.summary.executionApprovalRate.toFixed(1)}%`,
+      [37, 99, 235]);
+
+    // Resumo dos casos de teste
+    y += 48;
+
+    doc.setTextColor(30, 41, 59);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(14);
     doc.text('Resumo dos casos de teste', margin, y);
 
-    y += 10;
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(11);
-
-    doc.text(
-      `Total de casos: ${this.summary.totalTestCases}`,
-      margin,
-      y
-    );
     y += 8;
 
-    doc.text(
-      `Aprovados: ${this.summary.approvedTests}`,
-      margin,
-      y
-    );
-    y += 8;
+    drawCard(margin, y, 'Total de casos',
+      String(this.summary.totalTestCases), [37, 99, 235]);
 
-    doc.text(
-      `Reprovados: ${this.summary.failedTests}`,
-      margin,
-      y
-    );
-    y += 8;
+    drawCard(margin + 83, y, 'Aprovados',
+      String(this.summary.approvedTests), [22, 163, 74]);
 
-    doc.text(
-      `Pendentes: ${this.summary.pendingTests}`,
-      margin,
-      y
-    );
+    drawCard(margin + 166, y, 'Reprovados',
+      String(this.summary.failedTests), [220, 38, 38]);
+
+    y += 35;
+
+    drawCard(margin, y, 'Pendentes',
+      String(this.summary.pendingTests), [217, 119, 6]);
+
+    // Histórico das últimas 10 execuções
+    y += 48;
+
+    doc.setTextColor(30, 41, 59);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.text('Historico das ultimas execucoes', margin, y);
+
+    const recentExecutions = this.executions.slice(0, 10);
+
+    const tableRows = recentExecutions.map((execution) => [
+      execution.testCaseTitle,
+      execution.status,
+      execution.notes || 'Sem observacoes',
+      new Date(execution.executedAt).toLocaleDateString('pt-BR')
+    ]);
+
+    autoTable(doc, {
+      startY: y + 7,
+      head: [
+        ['Caso de teste', 'Resultado', 'Observacoes', 'Data']
+      ],
+      body: tableRows,
+      theme: 'grid',
+      styles: {
+        font: 'helvetica',
+        fontSize: 8,
+        cellPadding: 3,
+        overflow: 'linebreak'
+      },
+      headStyles: {
+        fillColor: [37, 99, 235],
+        textColor: [255, 255, 255],
+        fontStyle: 'bold'
+      },
+      alternateRowStyles: {
+        fillColor: [248, 250, 252]
+      },
+      margin: {
+        left: margin,
+        right: margin
+      }
+    });
+
+    if (recentExecutions.length === 0) {
+      const finalY = (doc as any).lastAutoTable.finalY;
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.setTextColor(100, 116, 139);
+      doc.text(
+        'Nenhuma execucao registrada.',
+        margin,
+        finalY + 10
+      );
+    }
+
+    // Rodapé em todas as páginas
+    const pageCount = doc.getNumberOfPages();
+
+    for (let page = 1; page <= pageCount; page++) {
+      doc.setPage(page);
+
+      const pageHeight = doc.internal.pageSize.getHeight();
+
+      doc.setDrawColor(226, 232, 240);
+      doc.line(margin, pageHeight - 20, pageWidth - margin, pageHeight - 20);
+
+      doc.setTextColor(148, 163, 184);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+
+      doc.text(
+        'TestFlow - Sistema de gerenciamento de testes',
+        margin,
+        pageHeight - 12
+      );
+
+      doc.text(
+        `Pagina ${page} de ${pageCount}`,
+        pageWidth - margin,
+        pageHeight - 12,
+        { align: 'right' }
+      );
+    }
 
     doc.save('relatorio-testflow.pdf');
   }
+
 }
