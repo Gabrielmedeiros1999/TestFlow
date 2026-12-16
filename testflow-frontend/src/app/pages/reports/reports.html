@@ -38,6 +38,49 @@
 
       @if (!loading && !errorMessage && summary) {
 
+        <section class="filter-section">
+
+          <div class="filter-group">
+            <label for="statusFilter">Filtrar por status</label>
+
+            <select
+              id="statusFilter"
+              [(ngModel)]="statusFilter">
+
+              <option value="">Todos os status</option>
+              <option value="Aprovado">Aprovado</option>
+              <option value="Reprovado">Reprovado</option>
+              <option value="Pendente">Pendente</option>
+
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="testCaseFilter">Filtrar por caso de teste</label>
+
+            <select
+              id="testCaseFilter"
+              [(ngModel)]="testCaseFilterId">
+
+              <option value="">Todos os casos</option>
+
+              @for (testCase of testCases; track testCase.id) {
+                <option [value]="testCase.id">
+                  {{ testCase.title }}
+                </option>
+              }
+
+            </select>
+          </div>
+
+          <button
+            class="clear-filter-button"
+            (click)="statusFilter = ''; testCaseFilterId = ''">
+            Limpar filtros
+          </button>
+
+        </section>
+
         <section class="report-section">
           <h2>Resumo das execuções</h2>
 

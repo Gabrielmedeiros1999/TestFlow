@@ -11,10 +11,13 @@ import { jsPDF } from 'jspdf';
 import { TestExecutionService } from '../../services/test-execution.service';
 import { TestExecution } from '../../services/test-execution.model';
 import autoTable from 'jspdf-autotable';
+import { TestCaseService } from '../../services/test-case.service';
+import { TestCase } from '../../services/test-case.model';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-reports',
-  imports: [Sidebar, DecimalPipe, BaseChartDirective],
+  imports: [Sidebar, DecimalPipe, BaseChartDirective, FormsModule],
   templateUrl: './reports.html',
   styleUrl: './reports.css'
 })
@@ -25,6 +28,23 @@ export class Reports implements OnInit {
   loading = true;
   errorMessage = '';
   executions: TestExecution[] = [];
+  testCases: TestCase[] = [];
+  statusFilter = '';
+  testCaseFilterId = '';
+
+  get filteredExecutions(): TestExecution[] {
+    return this.executions.filter((execution) => {
+      const matchesStatus =
+        !this.statusFilter ||
+        execution.status === this.statusFilter;
+
+      const matchesTestCase =
+        !this.testCaseFilterId ||
+        execution.testCaseId === Number(this.testCaseFilterId);
+
+      return matchesStatus && matchesTestCase;
+    });
+  }
 
   executionChartData: ChartData<'doughnut', number[], string> = {
     labels: ['Aprovadas', 'Reprovadas', 'Pendentes'],
@@ -50,6 +70,7 @@ export class Reports implements OnInit {
   constructor(
     private dashboardService: DashboardService,
     private executionService: TestExecutionService,
+    private testCaseService: TestCaseService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -84,8 +105,23 @@ export class Reports implements OnInit {
           next: (executions) => {
             this.executions = executions;
 
-            this.loading = false;
-            this.cdr.markForCheck();
+            this.testCaseService.getTestCases().subscribe({
+              next: (testCases) => {
+                this.testCases = testCases;
+
+                this.loading = false;
+                this.cdr.markForCheck();
+              },
+              error: (error) => {
+                console.error('Erro ao carregar casos de teste:', error);
+
+                this.errorMessage =
+                  'Não foi possível carregar os casos de teste.';
+
+                this.loading = false;
+                this.cdr.markForCheck();
+              }
+            });
           },
           error: (error) => {
             console.error('Erro ao carregar execuções:', error);
