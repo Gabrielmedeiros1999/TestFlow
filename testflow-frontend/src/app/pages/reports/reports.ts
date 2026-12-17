@@ -75,6 +75,53 @@ export class Reports implements OnInit {
     );
   }
 
+  get filteredTotal(): number {
+    return this.filteredExecutions.length;
+  }
+
+  get filteredApproved(): number {
+    return this.filteredExecutions.filter(
+      execution => execution.status === 'Aprovado'
+    ).length;
+  }
+
+  get filteredFailed(): number {
+    return this.filteredExecutions.filter(
+      execution => execution.status === 'Reprovado'
+    ).length;
+  }
+
+  get filteredPending(): number {
+    return this.filteredExecutions.filter(
+      execution => execution.status === 'Pendente'
+    ).length;
+  }
+
+  get filteredApprovalRate(): number {
+    if (this.filteredTotal === 0) {
+      return 0;
+    }
+
+    return (this.filteredApproved / this.filteredTotal) * 100;
+  }
+
+  get filteredChartData(): ChartData<'doughnut', number[], string> {
+    return {
+      labels: ['Aprovadas', 'Reprovadas', 'Pendentes'],
+      datasets: [
+        {
+          data: [
+            this.filteredApproved,
+            this.filteredFailed,
+            this.filteredPending
+          ],
+          backgroundColor: ['#16a34a', '#dc2626', '#d97706'],
+          borderWidth: 0
+        }
+      ]
+    };
+  }
+
   executionChartData: ChartData<'doughnut', number[], string> = {
     labels: ['Aprovadas', 'Reprovadas', 'Pendentes'],
     datasets: [
