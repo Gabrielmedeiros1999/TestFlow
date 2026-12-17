@@ -14,10 +14,11 @@ import autoTable from 'jspdf-autotable';
 import { TestCaseService } from '../../services/test-case.service';
 import { TestCase } from '../../services/test-case.model';
 import { FormsModule } from '@angular/forms';
+import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-reports',
-  imports: [Sidebar, DecimalPipe, BaseChartDirective, FormsModule],
+  imports: [Sidebar, DecimalPipe, BaseChartDirective, FormsModule, DatePipe],
   templateUrl: './reports.html',
   styleUrl: './reports.css'
 })
@@ -260,7 +261,7 @@ export class Reports implements OnInit {
     doc.setFontSize(14);
     doc.text('Historico das ultimas execucoes', margin, y);
 
-    const recentExecutions = this.executions.slice(0, 10);
+    const recentExecutions = this.filteredExecutions.slice(0, 10);
 
     const tableRows = recentExecutions.map((execution) => [
       execution.testCaseTitle,

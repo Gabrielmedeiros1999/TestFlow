@@ -258,3 +258,96 @@
     min-width: 0;
   }
 }
+
+.history-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+}
+
+.history-header {
+  padding: 18px 22px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.history-table th,
+.history-table td {
+  padding: 15px 18px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 13px;
+}
+
+.history-table th {
+  background: #f8fafc;
+  color: #64748b;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.history-table td {
+  color: #334155;
+}
+
+.history-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.status-badge.approved {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status-badge.failed {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.status-badge.pending {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.history-empty {
+  padding: 45px 20px;
+  text-align: center;
+}
+
+.history-empty h3 {
+  color: #334155;
+  font-size: 16px;
+}
+
+.history-empty p {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+@media (max-width: 650px) {
+  .history-table th,
+  .history-table td {
+    padding: 12px;
+  }
+}

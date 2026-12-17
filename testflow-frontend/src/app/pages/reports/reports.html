@@ -192,6 +192,71 @@
             }
           </div>
         </section>
+                <section class="report-section">
+          <h2>Histórico de execuções</h2>
+
+          <div class="history-card">
+
+            <div class="history-header">
+              <span>
+                {{ filteredExecutions.length }}
+                execução(ões) encontrada(s)
+              </span>
+            </div>
+
+            @if (filteredExecutions.length > 0) {
+              <div class="table-container">
+                <table class="history-table">
+                  <thead>
+                    <tr>
+                      <th>Caso de teste</th>
+                      <th>Resultado</th>
+                      <th>Observações</th>
+                      <th>Data</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    @for (
+                      execution of filteredExecutions;
+                      track execution.id
+                    ) {
+                      <tr>
+                        <td>{{ execution.testCaseTitle }}</td>
+
+                        <td>
+                          <span
+                            class="status-badge"
+                            [class.approved]="execution.status === 'Aprovado'"
+                            [class.failed]="execution.status === 'Reprovado'"
+                            [class.pending]="execution.status === 'Pendente'">
+                            {{ execution.status }}
+                          </span>
+                        </td>
+
+                        <td>
+                          {{ execution.notes || 'Sem observações' }}
+                        </td>
+
+                        <td>
+                          {{ execution.executedAt | date:'dd/MM/yyyy HH:mm' }}
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else {
+              <div class="history-empty">
+                <h3>Nenhuma execução encontrada</h3>
+                <p>
+                  Tente alterar os filtros para visualizar outros registros.
+                </p>
+              </div>
+            }
+
+          </div>
+        </section>
       }
 
     </div>
