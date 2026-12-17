@@ -32,8 +32,13 @@ export class Reports implements OnInit {
   testCases: TestCase[] = [];
   statusFilter = '';
   testCaseFilterId = '';
+  startDate = '';
+  endDate = '';
 
   get filteredExecutions(): TestExecution[] {
+        if (this.invalidDateRange) {
+      return [];
+    }
     return this.executions.filter((execution) => {
       const matchesStatus =
         !this.statusFilter ||
@@ -43,8 +48,31 @@ export class Reports implements OnInit {
         !this.testCaseFilterId ||
         execution.testCaseId === Number(this.testCaseFilterId);
 
-      return matchesStatus && matchesTestCase;
+      const executionDate = new Date(execution.executedAt);
+
+      const matchesStartDate =
+        !this.startDate ||
+        executionDate >= new Date(`${this.startDate}T00:00:00`);
+
+      const matchesEndDate =
+        !this.endDate ||
+        executionDate <= new Date(`${this.endDate}T23:59:59.999`);
+
+      return (
+        matchesStatus &&
+        matchesTestCase &&
+        matchesStartDate &&
+        matchesEndDate
+      );
     });
+  }
+
+  get invalidDateRange(): boolean {
+    return !!(
+      this.startDate &&
+      this.endDate &&
+      this.startDate > this.endDate
+    );
   }
 
   executionChartData: ChartData<'doughnut', number[], string> = {

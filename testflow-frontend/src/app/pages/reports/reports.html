@@ -73,9 +73,27 @@
             </select>
           </div>
 
+          <div class="filter-group">
+            <label for="startDate">Data inicial</label>
+
+            <input
+              id="startDate"
+              type="date"
+              [(ngModel)]="startDate">
+          </div>
+
+          <div class="filter-group">
+            <label for="endDate">Data final</label>
+
+            <input
+              id="endDate"
+              type="date"
+              [(ngModel)]="endDate">
+          </div>
+
           <button
             class="clear-filter-button"
-            (click)="statusFilter = ''; testCaseFilterId = ''">
+            (click)="statusFilter = ''; testCaseFilterId = ''; startDate = ''; endDate = ''">
             Limpar filtros
           </button>
 
