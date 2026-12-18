@@ -157,6 +157,22 @@ export class Reports implements OnInit {
     }
   };
 
+  getProjectName(execution: TestExecution): string {
+    const testCase = this.testCases.find(
+      item => item.id === execution.testCaseId
+    );
+
+    if (!testCase) {
+      return 'Projeto não encontrado';
+    }
+
+    const project = this.projects.find(
+      item => item.id === testCase.projectId
+    );
+
+    return project?.name ?? 'Projeto não encontrado';
+  }
+
   constructor(
     private dashboardService: DashboardService,
     private executionService: TestExecutionService,
@@ -178,6 +194,7 @@ export class Reports implements OnInit {
     const headers = [
       'ID',
       'Caso de teste',
+      'Projeto',
       'Status',
       'Observacoes',
       'Data da execucao'
@@ -186,6 +203,7 @@ export class Reports implements OnInit {
     const rows = this.filteredExecutions.map((execution) => [
       execution.id,
       execution.testCaseTitle,
+      this.getProjectName(execution),
       execution.status,
       execution.notes || 'Sem observacoes',
       new Date(execution.executedAt).toLocaleString('pt-BR')
@@ -376,18 +394,18 @@ export class Reports implements OnInit {
     y += 8;
 
     drawCard(margin, y, 'Total de execucoes',
-      String(this.summary.totalExecutions), [37, 99, 235]);
+      String(this.filteredTotal), [37, 99, 235]);
 
     drawCard(margin + 83, y, 'Aprovadas',
-      String(this.summary.approvedExecutions), [22, 163, 74]);
+      String(this.filteredApproved), [22, 163, 74]);
 
     drawCard(margin + 166, y, 'Reprovadas',
-      String(this.summary.failedExecutions), [220, 38, 38]);
+      String(this.filteredFailed), [220, 38, 38]);
 
     y += 35;
 
     drawCard(margin, y, 'Pendentes',
-      String(this.summary.pendingExecutions), [217, 119, 6]);
+      String(this.filteredPending), [217, 119, 6]);
 
     drawCard(margin + 83, y, 'Taxa de aprovacao',
       `${this.summary.executionApprovalRate.toFixed(1)}%`,
@@ -429,6 +447,7 @@ export class Reports implements OnInit {
 
     const tableRows = recentExecutions.map((execution) => [
       execution.testCaseTitle,
+      this.getProjectName(execution),
       execution.status,
       execution.notes || 'Sem observacoes',
       new Date(execution.executedAt).toLocaleDateString('pt-BR')
@@ -437,7 +456,7 @@ export class Reports implements OnInit {
     autoTable(doc, {
       startY: y + 7,
       head: [
-        ['Caso de teste', 'Resultado', 'Observacoes', 'Data']
+        ['Caso de teste', 'Projeto', 'Resultado', 'Observacoes', 'Data']
       ],
       body: tableRows,
       theme: 'grid',
