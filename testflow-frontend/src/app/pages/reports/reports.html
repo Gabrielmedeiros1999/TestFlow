@@ -49,7 +49,23 @@
       @if (!loading && !errorMessage && summary) {
 
         <section class="filter-section">
+           <div class="filter-group">
+              <label for="projectFilter">Filtrar por projeto</label>
 
+              <select
+                id="projectFilter"
+                [(ngModel)]="projectFilterId">
+
+                <option value="">Todos os projetos</option>
+
+                @for (project of projects; track project.id) {
+                  <option [value]="project.id">
+                    {{ project.name }}
+                  </option>
+                }
+
+              </select>
+            </div>
           <div class="filter-group">
             <label for="statusFilter">Filtrar por status</label>
 
@@ -103,7 +119,7 @@
 
           <button
             class="clear-filter-button"
-            (click)="statusFilter = ''; testCaseFilterId = ''; startDate = ''; endDate = ''">
+            (click)="statusFilter = ''; testCaseFilterId = ''; projectFilterId = ''; startDate = ''; endDate = ''">
             Limpar filtros
           </button>
 

@@ -15,6 +15,8 @@ import { TestCaseService } from '../../services/test-case.service';
 import { TestCase } from '../../services/test-case.model';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
+import { ProjectService } from '../../services/project.service';
+import { Project } from '../../services/project.model';
 
 @Component({
   selector: 'app-reports',
@@ -30,15 +32,18 @@ export class Reports implements OnInit {
   errorMessage = '';
   executions: TestExecution[] = [];
   testCases: TestCase[] = [];
+  projects: Project[] = [];
+  projectFilterId = '';
   statusFilter = '';
   testCaseFilterId = '';
   startDate = '';
   endDate = '';
 
   get filteredExecutions(): TestExecution[] {
-        if (this.invalidDateRange) {
+    if (this.invalidDateRange) {
       return [];
     }
+
     return this.executions.filter((execution) => {
       const matchesStatus =
         !this.statusFilter ||
@@ -47,6 +52,14 @@ export class Reports implements OnInit {
       const matchesTestCase =
         !this.testCaseFilterId ||
         execution.testCaseId === Number(this.testCaseFilterId);
+
+      const matchesProject =
+        !this.projectFilterId ||
+        this.testCases.some(
+          testCase =>
+            testCase.id === execution.testCaseId &&
+            testCase.projectId === Number(this.projectFilterId)
+        );
 
       const executionDate = new Date(execution.executedAt);
 
@@ -61,6 +74,7 @@ export class Reports implements OnInit {
       return (
         matchesStatus &&
         matchesTestCase &&
+        matchesProject &&
         matchesStartDate &&
         matchesEndDate
       );
@@ -147,6 +161,7 @@ export class Reports implements OnInit {
     private dashboardService: DashboardService,
     private executionService: TestExecutionService,
     private testCaseService: TestCaseService,
+    private projectService: ProjectService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -209,6 +224,7 @@ export class Reports implements OnInit {
     URL.revokeObjectURL(url);
   }
 
+
   loadReport(): void {
     this.loading = true;
     this.errorMessage = '';
@@ -232,16 +248,34 @@ export class Reports implements OnInit {
           ]
         };
 
+        // Carregar execuções
         this.executionService.getExecutions().subscribe({
           next: (executions) => {
             this.executions = executions;
 
+            // Carregar casos de teste
             this.testCaseService.getTestCases().subscribe({
               next: (testCases) => {
                 this.testCases = testCases;
 
-                this.loading = false;
-                this.cdr.markForCheck();
+                // Carregar projetos
+                this.projectService.getProjects().subscribe({
+                  next: (projects) => {
+                    this.projects = projects;
+
+                    this.loading = false;
+                    this.cdr.markForCheck();
+                  },
+                  error: (error) => {
+                    console.error('Erro ao carregar projetos:', error);
+
+                    this.errorMessage =
+                      'Não foi possível carregar os projetos.';
+
+                    this.loading = false;
+                    this.cdr.markForCheck();
+                  }
+                });
               },
               error: (error) => {
                 console.error('Erro ao carregar casos de teste:', error);
