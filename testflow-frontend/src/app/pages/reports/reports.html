@@ -12,12 +12,22 @@
             Acompanhe os resultados e o desempenho dos testes.
           </p>
         </div>
-          <button
-            class="export-button"
-            (click)="exportPdf()"
-            [disabled]="loading || !summary">
-            Exportar PDF
-          </button>
+         <div class="export-actions">
+            <button
+              class="export-button csv-button"
+              (click)="exportCsv()"
+              [disabled]="loading || filteredExecutions.length === 0">
+              Exportar CSV
+            </button>
+
+            <button
+              class="export-button"
+              (click)="exportPdf()"
+              [disabled]="loading || !summary">
+              Exportar PDF
+            </button>
+
+          </div>
       </header>
 
       @if (loading) {

@@ -154,6 +154,61 @@ export class Reports implements OnInit {
     this.loadReport();
   }
 
+
+  exportCsv(): void {
+    if (this.filteredExecutions.length === 0) {
+      return;
+    }
+
+    const headers = [
+      'ID',
+      'Caso de teste',
+      'Status',
+      'Observacoes',
+      'Data da execucao'
+    ];
+
+    const rows = this.filteredExecutions.map((execution) => [
+      execution.id,
+      execution.testCaseTitle,
+      execution.status,
+      execution.notes || 'Sem observacoes',
+      new Date(execution.executedAt).toLocaleString('pt-BR')
+    ]);
+
+    const csvContent = [
+      headers,
+      ...rows
+    ]
+      .map((row) =>
+        row
+          .map((value) => {
+            const escapedValue = String(value)
+              .replace(/"/g, '""');
+
+            return `"${escapedValue}"`;
+          })
+          .join(';')
+      )
+      .join('\r\n');
+
+    // BOM para preservar acentos no Excel
+    const blob = new Blob(
+      ['\uFEFF' + csvContent],
+      { type: 'text/csv;charset=utf-8;' }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'historico-testflow.csv';
+
+    link.click();
+
+    URL.revokeObjectURL(url);
+  }
+
   loadReport(): void {
     this.loading = true;
     this.errorMessage = '';

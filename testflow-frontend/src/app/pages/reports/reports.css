@@ -361,3 +361,33 @@
   font-family: Arial, sans-serif;
   font-size: 13px;
 }
+
+.export-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.csv-button {
+  background: #15803d;
+}
+
+.csv-button:hover {
+  background: #166534;
+}
+
+@media (max-width: 650px) {
+  .page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .export-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .export-actions button {
+    flex: 1;
+  }
+}
