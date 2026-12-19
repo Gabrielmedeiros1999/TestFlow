@@ -261,10 +261,7 @@
                   </thead>
 
                   <tbody>
-                    @for (
-                      execution of filteredExecutions;
-                      track execution.id
-                    ) {
+                    @for (execution of paginatedExecutions; track execution.id) {
                       <tr>
                         <td>{{ execution.testCaseTitle }}</td>
 
@@ -298,6 +295,32 @@
                 </p>
               </div>
             }
+            <div class="pagination">
+              <span>
+                Mostrando {{ paginationStart }}–{{ paginationEnd }}
+                de {{ filteredTotal }} execuções
+              </span>
+
+              <div class="pagination-actions">
+                <button
+                  type="button"
+                  (click)="previousPage()"
+                  [disabled]="currentPage === 1">
+                  Anterior
+                </button>
+
+                <span>
+                  Página {{ currentPage }} de {{ totalPages || 1 }}
+                </span>
+
+                <button
+                  type="button"
+                  (click)="nextPage()"
+                  [disabled]="currentPage >= totalPages">
+                  Próxima
+                </button>
+              </div>
+            </div>
 
           </div>
         </section>

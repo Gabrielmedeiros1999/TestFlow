@@ -49,6 +49,34 @@ export class Reports implements OnInit {
   testCaseFilterId = '';
   startDate = '';
   endDate = '';
+  currentPage = 1;
+  itemsPerPage = 10;
+
+  get totalPages(): number {
+    return Math.ceil(this.filteredExecutions.length / this.itemsPerPage);
+  }
+
+  get paginatedExecutions(): TestExecution[] {
+    const startIndex = (this.currentPage - 1) * this.itemsPerPage;
+
+    return this.filteredExecutions.slice(
+      startIndex,
+      startIndex + this.itemsPerPage
+    );
+  }
+
+  get paginationStart(): number {
+    if (this.filteredTotal === 0) return 0;
+
+    return (this.currentPage - 1) * this.itemsPerPage + 1;
+  }
+
+  get paginationEnd(): number {
+    return Math.min(
+      this.currentPage * this.itemsPerPage,
+      this.filteredTotal
+    );
+  }
 
   get projectReports(): ProjectReport[] {
     return this.projects.map(project => {
@@ -204,6 +232,22 @@ export class Reports implements OnInit {
         }
       ]
     };
+  }
+
+  goToPage(page: number): void {
+    if (page < 1 || page > this.totalPages) {
+      return;
+    }
+
+    this.currentPage = page;
+  }
+
+  previousPage(): void {
+    this.goToPage(this.currentPage - 1);
+  }
+
+  nextPage(): void {
+    this.goToPage(this.currentPage + 1);
   }
 
   projectPerformanceChartOptions: ChartOptions<'bar'> = {
