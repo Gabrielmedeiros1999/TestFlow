@@ -236,7 +236,7 @@
             }
           </div>
         </section>
-                <section class="report-section">
+        <section class="report-section">
           <h2>Histórico de execuções</h2>
 
           <div class="history-card">
@@ -300,6 +300,44 @@
             }
 
           </div>
+        </section>
+        <section class="project-report-section">
+          <div class="section-header">
+            <h2>Desempenho por projeto</h2>
+            <p>Resumo das execuções agrupadas por projeto.</p>
+          </div>
+
+          @if (projectReports.length > 0) {
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Projeto</th>
+                    <th>Total</th>
+                    <th>Aprovadas</th>
+                    <th>Reprovadas</th>
+                    <th>Pendentes</th>
+                    <th>Taxa de aprovação</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  @for (report of projectReports; track report.projectId) {
+                    <tr>
+                      <td>{{ report.projectName }}</td>
+                      <td>{{ report.total }}</td>
+                      <td>{{ report.approved }}</td>
+                      <td>{{ report.failed }}</td>
+                      <td>{{ report.pending }}</td>
+                      <td>{{ report.approvalRate | number:'1.1-1' }}%</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p>Nenhum projeto encontrado.</p>
+          }
         </section>
       }
 

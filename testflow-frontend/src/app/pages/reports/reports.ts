@@ -18,13 +18,24 @@ import { DatePipe } from '@angular/common';
 import { ProjectService } from '../../services/project.service';
 import { Project } from '../../services/project.model';
 
+
+interface ProjectReport {
+  projectId: number;
+  projectName: string;
+  total: number;
+  approved: number;
+  failed: number;
+  pending: number;
+  approvalRate: number;
+}
 @Component({
   selector: 'app-reports',
   imports: [Sidebar, DecimalPipe, BaseChartDirective, FormsModule, DatePipe],
   templateUrl: './reports.html',
   styleUrl: './reports.css'
 })
-export class Reports implements OnInit {
+
+export class Reports implements OnInit { 
 
   summary: DashboardSummary | null = null;
 
@@ -38,6 +49,42 @@ export class Reports implements OnInit {
   testCaseFilterId = '';
   startDate = '';
   endDate = '';
+
+  get projectReports(): ProjectReport[] {
+    return this.projects.map(project => {
+      const projectExecutions = this.filteredExecutions.filter(execution => {
+        const testCase = this.testCases.find(
+          item => item.id === execution.testCaseId
+        );
+
+        return testCase?.projectId === project.id;
+      });
+
+      const approved = projectExecutions.filter(
+        execution => execution.status === 'Aprovado'
+      ).length;
+
+      const failed = projectExecutions.filter(
+        execution => execution.status === 'Reprovado'
+      ).length;
+
+      const pending = projectExecutions.filter(
+        execution => execution.status === 'Pendente'
+      ).length;
+
+      const total = projectExecutions.length;
+
+      return {
+        projectId: project.id,
+        projectName: project.name,
+        total,
+        approved,
+        failed,
+        pending,
+        approvalRate: total > 0 ? (approved / total) * 100 : 0
+      };
+    });
+  }
 
   get filteredExecutions(): TestExecution[] {
     if (this.invalidDateRange) {
