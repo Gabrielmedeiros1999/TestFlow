@@ -442,3 +442,33 @@
 .project-report-section td {
   color: #334155;
 }
+
+.project-chart-section {
+  margin-top: 30px;
+  padding: 24px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.project-chart-section .section-header {
+  margin-bottom: 20px;
+}
+
+.project-chart-section .section-header h2 {
+  margin: 0 0 6px;
+  color: #1e293b;
+  font-size: 18px;
+}
+
+.project-chart-section .section-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.project-chart-container {
+  position: relative;
+  width: 100%;
+  height: 320px;
+}

@@ -86,6 +86,29 @@ export class Reports implements OnInit {
     });
   }
 
+  get projectPerformanceChartData(): ChartData<'bar', number[], string> {
+  return {
+    labels: this.projectReports.map(report => report.projectName),
+    datasets: [
+      {
+        label: 'Aprovadas',
+        data: this.projectReports.map(report => report.approved),
+        backgroundColor: '#16a34a'
+      },
+      {
+        label: 'Reprovadas',
+        data: this.projectReports.map(report => report.failed),
+        backgroundColor: '#dc2626'
+      },
+      {
+        label: 'Pendentes',
+        data: this.projectReports.map(report => report.pending),
+        backgroundColor: '#d97706'
+      }
+    ]
+  };
+}
+
   get filteredExecutions(): TestExecution[] {
     if (this.invalidDateRange) {
       return [];
@@ -182,6 +205,25 @@ export class Reports implements OnInit {
       ]
     };
   }
+
+  projectPerformanceChartOptions: ChartOptions<'bar'> = {
+    responsive: true,
+    maintainAspectRatio: false,
+    indexAxis: 'y',
+    plugins: {
+      legend: {
+        position: 'bottom'
+      }
+    },
+    scales: {
+      x: {
+        beginAtZero: true,
+        ticks: {
+          precision: 0
+        }
+      }
+    }
+  };
 
   executionChartData: ChartData<'doughnut', number[], string> = {
     labels: ['Aprovadas', 'Reprovadas', 'Pendentes'],

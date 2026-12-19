@@ -301,6 +301,25 @@
 
           </div>
         </section>
+        <section class="project-chart-section">
+          <div class="section-header">
+            <h2>Comparativo de desempenho</h2>
+            <p>Quantidade de execuções por status em cada projeto.</p>
+          </div>
+
+          @if (projectReports.length > 0) {
+            <div class="project-chart-container">
+              <canvas
+                baseChart
+                [data]="projectPerformanceChartData"
+                [options]="projectPerformanceChartOptions"
+                type="bar">
+              </canvas>
+            </div>
+          } @else {
+            <p>Nenhum projeto encontrado.</p>
+          }
+        </section>
         <section class="project-report-section">
           <div class="section-header">
             <h2>Desempenho por projeto</h2>
