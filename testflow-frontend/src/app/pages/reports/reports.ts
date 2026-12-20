@@ -393,7 +393,8 @@ export class Reports implements OnInit {
 
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'historico-testflow.csv';
+    const date = new Date().toLocaleDateString('pt-BR').replace(/\//g, '-');
+    link.download = `historico-testflow-${date}.csv`;
 
     link.click();
 
@@ -517,7 +518,66 @@ export class Reports implements OnInit {
       36
     );
 
-    let y = 58;
+    let y = 52;
+
+    // Filtros aplicados
+    doc.setTextColor(30, 41, 59);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.text('Filtros aplicados', margin, y);
+
+    y += 7;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(100, 116, 139);
+
+    const selectedProject = this.projects.find(
+      (project) => String(project.id) === this.projectFilterId
+    );
+
+    const selectedTestCase = this.testCases.find(
+      (testCase) => String(testCase.id) === this.testCaseFilterId
+    );
+
+    const appliedFilters: string[] = [];
+
+    if (selectedProject) {
+      appliedFilters.push(`Projeto: ${selectedProject.name}`);
+    }
+
+    if (selectedTestCase) {
+      appliedFilters.push(`Caso de teste: ${selectedTestCase.title}`);
+    }
+
+    if (this.statusFilter) {
+      appliedFilters.push(`Status: ${this.statusFilter}`);
+    }
+
+    if (this.startDate) {
+      appliedFilters.push(
+        `Data inicial: ${new Date(`${this.startDate}T00:00:00`).toLocaleDateString('pt-BR')}`
+      );
+    }
+
+    if (this.endDate) {
+      appliedFilters.push(
+        `Data final: ${new Date(`${this.endDate}T00:00:00`).toLocaleDateString('pt-BR')}`
+      );
+    }
+
+    if (appliedFilters.length === 0) {
+      appliedFilters.push('Nenhum filtro aplicado');
+    }
+
+    const filterLines = doc.splitTextToSize(
+      appliedFilters.join(' | '),
+      pageWidth - margin * 2
+    );
+
+    doc.text(filterLines, margin, y);
+
+    y += filterLines.length * 5 + 8;
 
     const drawCard = (
       x: number,
@@ -566,7 +626,7 @@ export class Reports implements OnInit {
       String(this.filteredPending), [217, 119, 6]);
 
     drawCard(margin + 83, y, 'Taxa de aprovacao',
-      `${this.summary.executionApprovalRate.toFixed(1)}%`,
+      `${this.filteredApprovalRate.toFixed(1)}%`,
       [37, 99, 235]);
 
     // Resumo dos casos de teste
@@ -601,7 +661,7 @@ export class Reports implements OnInit {
     doc.setFontSize(14);
     doc.text('Historico das ultimas execucoes', margin, y);
 
-    const recentExecutions = this.sortedExecutions.slice(0, 10);
+    const recentExecutions = this.sortedExecutions;
 
     const tableRows = recentExecutions.map((execution) => [
       execution.testCaseTitle,
@@ -680,7 +740,8 @@ export class Reports implements OnInit {
       );
     }
 
-    doc.save('relatorio-testflow.pdf');
+    const date = new Date().toLocaleDateString('pt-BR').replace(/\//g, '-');
+    doc.save(`relatorio-testflow-${date}.pdf`);
   }
 
 }
