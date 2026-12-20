@@ -12,22 +12,21 @@
             Acompanhe os resultados e o desempenho dos testes.
           </p>
         </div>
-         <div class="export-actions">
-            <button
-              class="export-button csv-button"
-              (click)="exportCsv()"
-              [disabled]="loading || filteredExecutions.length === 0">
-              Exportar CSV
-            </button>
+        <div class="export-actions">
+          <button
+            class="export-button csv-button"
+            (click)="exportCsv()"
+            [disabled]="loading || filteredExecutions.length === 0">
+            Exportar CSV
+          </button>
 
-            <button
-              class="export-button"
-              (click)="exportPdf()"
-              [disabled]="loading || !summary">
-              Exportar PDF
-            </button>
-
-          </div>
+          <button
+            class="export-button"
+            (click)="exportPdf()"
+            [disabled]="loading || !summary">
+            Exportar PDF
+          </button>
+        </div>
       </header>
 
       @if (loading) {
@@ -49,29 +48,33 @@
       @if (!loading && !errorMessage && summary) {
 
         <section class="filter-section">
-           <div class="filter-group">
-              <label for="projectFilter">Filtrar por projeto</label>
 
-              <select
-                id="projectFilter"
-                [(ngModel)]="projectFilterId">
+          <div class="filter-group">
+            <label for="projectFilter">Filtrar por projeto</label>
 
-                <option value="">Todos os projetos</option>
+            <select
+              id="projectFilter"
+              [(ngModel)]="projectFilterId"
+              (ngModelChange)="currentPage = 1">
 
-                @for (project of projects; track project.id) {
-                  <option [value]="project.id">
-                    {{ project.name }}
-                  </option>
-                }
+              <option value="">Todos os projetos</option>
 
-              </select>
-            </div>
+              @for (project of projects; track project.id) {
+                <option [value]="project.id">
+                  {{ project.name }}
+                </option>
+              }
+
+            </select>
+          </div>
+
           <div class="filter-group">
             <label for="statusFilter">Filtrar por status</label>
 
             <select
               id="statusFilter"
-              [(ngModel)]="statusFilter">
+              [(ngModel)]="statusFilter"
+              (ngModelChange)="currentPage = 1">
 
               <option value="">Todos os status</option>
               <option value="Aprovado">Aprovado</option>
@@ -82,11 +85,27 @@
           </div>
 
           <div class="filter-group">
+            <label for="sortOrder">Ordenar por</label>
+
+            <select
+              id="sortOrder"
+              [(ngModel)]="sortOrder"
+              (ngModelChange)="currentPage = 1">
+
+              <option value="newest">Mais recentes primeiro</option>
+              <option value="oldest">Mais antigas primeiro</option>
+              <option value="name">Nome do caso de teste</option>
+              <option value="status">Status</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
             <label for="testCaseFilter">Filtrar por caso de teste</label>
 
             <select
               id="testCaseFilter"
-              [(ngModel)]="testCaseFilterId">
+              [(ngModel)]="testCaseFilterId"
+              (ngModelChange)="currentPage = 1">
 
               <option value="">Todos os casos</option>
 
@@ -105,7 +124,8 @@
             <input
               id="startDate"
               type="date"
-              [(ngModel)]="startDate">
+              [(ngModel)]="startDate"
+              (ngModelChange)="currentPage = 1">
           </div>
 
           <div class="filter-group">
@@ -114,12 +134,21 @@
             <input
               id="endDate"
               type="date"
-              [(ngModel)]="endDate">
+              [(ngModel)]="endDate"
+              (ngModelChange)="currentPage = 1">
           </div>
 
           <button
             class="clear-filter-button"
-            (click)="statusFilter = ''; testCaseFilterId = ''; projectFilterId = ''; startDate = ''; endDate = ''">
+            (click)="
+              statusFilter = '';
+              testCaseFilterId = '';
+              projectFilterId = '';
+              startDate = '';
+              endDate = '';
+              sortOrder = 'newest';
+              currentPage = 1
+            ">
             Limpar filtros
           </button>
 
@@ -236,6 +265,7 @@
             }
           </div>
         </section>
+
         <section class="report-section">
           <h2>Histórico de execuções</h2>
 
@@ -295,6 +325,7 @@
                 </p>
               </div>
             }
+
             <div class="pagination">
               <span>
                 Mostrando {{ paginationStart }}–{{ paginationEnd }}
@@ -324,6 +355,7 @@
 
           </div>
         </section>
+
         <section class="project-chart-section">
           <div class="section-header">
             <h2>Comparativo de desempenho</h2>
@@ -343,6 +375,7 @@
             <p>Nenhum projeto encontrado.</p>
           }
         </section>
+
         <section class="project-report-section">
           <div class="section-header">
             <h2>Desempenho por projeto</h2>
@@ -381,6 +414,7 @@
             <p>Nenhum projeto encontrado.</p>
           }
         </section>
+
       }
 
     </div>

@@ -51,6 +51,31 @@ export class Reports implements OnInit {
   endDate = '';
   currentPage = 1;
   itemsPerPage = 10;
+  sortOrder = 'newest';
+
+  get sortedExecutions(): TestExecution[] {
+    return [...this.filteredExecutions].sort((a, b) => {
+      switch (this.sortOrder) {
+        case 'oldest':
+          return new Date(a.executedAt).getTime() -
+            new Date(b.executedAt).getTime();
+
+        case 'name':
+          return a.testCaseTitle.localeCompare(
+            b.testCaseTitle,
+            'pt-BR'
+          );
+
+        case 'status':
+          return a.status.localeCompare(b.status, 'pt-BR');
+
+        case 'newest':
+        default:
+          return new Date(b.executedAt).getTime() -
+            new Date(a.executedAt).getTime();
+      }
+    });
+  }
 
   get totalPages(): number {
     return Math.ceil(this.filteredExecutions.length / this.itemsPerPage);
@@ -59,7 +84,7 @@ export class Reports implements OnInit {
   get paginatedExecutions(): TestExecution[] {
     const startIndex = (this.currentPage - 1) * this.itemsPerPage;
 
-    return this.filteredExecutions.slice(
+    return this.sortedExecutions.slice(
       startIndex,
       startIndex + this.itemsPerPage
     );
@@ -333,7 +358,7 @@ export class Reports implements OnInit {
       'Data da execucao'
     ];
 
-    const rows = this.filteredExecutions.map((execution) => [
+    const rows = this.sortedExecutions.map((execution) => [
       execution.id,
       execution.testCaseTitle,
       this.getProjectName(execution),
@@ -576,7 +601,7 @@ export class Reports implements OnInit {
     doc.setFontSize(14);
     doc.text('Historico das ultimas execucoes', margin, y);
 
-    const recentExecutions = this.filteredExecutions.slice(0, 10);
+    const recentExecutions = this.sortedExecutions.slice(0, 10);
 
     const tableRows = recentExecutions.map((execution) => [
       execution.testCaseTitle,
