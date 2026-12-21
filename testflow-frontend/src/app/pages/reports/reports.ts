@@ -495,6 +495,9 @@ export class Reports implements OnInit {
 
     const doc = new jsPDF();
 
+    const reportId = `TF-${Date.now()}`;
+    const generatedAt = new Date();
+
     const margin = 20;
     const pageWidth = doc.internal.pageSize.getWidth();
 
@@ -513,9 +516,16 @@ export class Reports implements OnInit {
 
     doc.setFontSize(9);
     doc.text(
-      `Gerado em: ${new Date().toLocaleDateString('pt-BR')}`,
+      `Gerado em: ${generatedAt.toLocaleString('pt-BR')}`,
       margin,
       36
+    );
+
+    doc.text(
+      `ID do relatorio: ${reportId}`,
+      pageWidth - margin,
+      36,
+      { align: 'right' }
     );
 
     let y = 52;
@@ -782,6 +792,13 @@ export class Reports implements OnInit {
         'TestFlow - Sistema de gerenciamento de testes',
         margin,
         pageHeight - 12
+      );
+
+      doc.text(
+        `ID: ${reportId}`,
+        pageWidth / 2,
+        pageHeight - 12,
+        { align: 'center' }
       );
 
       doc.text(
