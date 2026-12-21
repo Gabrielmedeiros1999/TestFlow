@@ -726,6 +726,7 @@ export class Reports implements OnInit {
     const recentExecutions = this.sortedExecutions;
 
     const tableRows = recentExecutions.map((execution) => [
+      execution.testCaseId,
       execution.testCaseTitle,
       this.getProjectName(execution),
       execution.status,
@@ -736,7 +737,7 @@ export class Reports implements OnInit {
     autoTable(doc, {
       startY: y + 7,
       head: [
-        ['Caso de teste', 'Projeto', 'Resultado', 'Observacoes', 'Data']
+        ['ID', 'Caso de teste', 'Projeto', 'Resultado', 'Observacoes', 'Data']
       ],
       body: tableRows,
       theme: 'grid',
@@ -753,6 +754,25 @@ export class Reports implements OnInit {
       },
       alternateRowStyles: {
         fillColor: [248, 250, 252]
+      },
+      didParseCell: (data) => {
+        if (
+          data.section === 'body' &&
+          data.column.index === 3
+        ) {
+          const status = String(data.cell.raw);
+
+          if (status === 'Aprovado') {
+            data.cell.styles.textColor = [22, 163, 74];
+            data.cell.styles.fontStyle = 'bold';
+          } else if (status === 'Reprovado') {
+            data.cell.styles.textColor = [220, 38, 38];
+            data.cell.styles.fontStyle = 'bold';
+          } else if (status === 'Pendente') {
+            data.cell.styles.textColor = [217, 119, 6];
+            data.cell.styles.fontStyle = 'bold';
+          }
+        }
       },
       margin: {
         left: margin,
