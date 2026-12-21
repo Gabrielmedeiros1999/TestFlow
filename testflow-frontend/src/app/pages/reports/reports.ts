@@ -575,6 +575,31 @@ export class Reports implements OnInit {
       pageWidth - margin * 2
     );
 
+    // Ordenacao utilizada
+    const sortLabels: Record<string, string> = {
+      newest: 'Mais recentes primeiro',
+      oldest: 'Mais antigas primeiro',
+      name: 'Nome do caso de teste',
+      status: 'Status'
+    };
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(30, 41, 59);
+
+    doc.text('Ordenacao:', margin, y);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(100, 116, 139);
+
+    doc.text(
+      sortLabels[this.sortOrder] || 'Mais recentes primeiro',
+      margin + 22,
+      y
+    );
+
+    y += 12;
+
     doc.text(filterLines, margin, y);
 
     y += filterLines.length * 5 + 8;
