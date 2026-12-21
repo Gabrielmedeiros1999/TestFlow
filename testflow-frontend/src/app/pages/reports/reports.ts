@@ -566,6 +566,22 @@ export class Reports implements OnInit {
       );
     }
 
+    // Periodo analisado
+    const executionDates = this.filteredExecutions
+      .map((execution) => new Date(execution.executedAt).getTime())
+      .filter((date) => !isNaN(date));
+
+    let analyzedPeriod = 'Sem execucoes no periodo';
+
+    if (executionDates.length > 0) {
+      const earliestDate = new Date(Math.min(...executionDates));
+      const latestDate = new Date(Math.max(...executionDates));
+
+      analyzedPeriod =
+        `${earliestDate.toLocaleDateString('pt-BR')} ate ` +
+        `${latestDate.toLocaleDateString('pt-BR')}`;
+    }
+
     if (appliedFilters.length === 0) {
       appliedFilters.push('Nenhum filtro aplicado');
     }
@@ -602,7 +618,18 @@ export class Reports implements OnInit {
 
     doc.text(filterLines, margin, y);
 
-    y += filterLines.length * 5 + 8;
+    y += filterLines.length * 5 + 5;
+
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(30, 41, 59);
+    doc.text('Periodo analisado:', margin, y);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(100, 116, 139);
+
+    doc.text(analyzedPeriod, margin + 32, y);
+
+    y += 12;
 
     const drawCard = (
       x: number,
