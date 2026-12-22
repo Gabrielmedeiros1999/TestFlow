@@ -1,4 +1,3 @@
-
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 
 import { Sidebar } from '../../shared/sidebar/sidebar';
@@ -859,18 +858,66 @@ export class Reports implements OnInit {
       }
     });
 
-    if (recentExecutions.length === 0) {
-      const finalY = (doc as any).lastAutoTable.finalY;
+    // Analise geral de qualidade
+    let analysisY = (doc as any).lastAutoTable.finalY + 15;
 
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(10);
-      doc.setTextColor(100, 116, 139);
-      doc.text(
-        'Nenhuma execucao registrada.',
-        margin,
-        finalY + 10
-      );
+    if (analysisY > doc.internal.pageSize.getHeight() - 55) {
+      doc.addPage();
+      analysisY = 25;
     }
+
+    doc.setTextColor(30, 41, 59);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+
+    doc.text('Analise geral de qualidade', margin, analysisY);
+
+    analysisY += 10;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.setTextColor(71, 85, 105);
+
+    const analysisLines: string[] = [];
+
+    if (this.filteredTotal === 0) {
+      analysisLines.push(
+        'Nao existem execucoes para os filtros selecionados.'
+      );
+    } else {
+      analysisLines.push(
+        `Foram analisadas ${this.filteredTotal} execucoes.`
+      );
+
+      analysisLines.push(
+        `A taxa de aprovacao foi de ${this.filteredApprovalRate.toFixed(1)}%.`
+      );
+
+      if (this.filteredFailed > 0) {
+        analysisLines.push(
+          `${this.filteredFailed} execucoes foram reprovadas e precisam de atencao.`
+        );
+      }
+
+      if (this.filteredPending > 0) {
+        analysisLines.push(
+          `${this.filteredPending} execucoes permanecem pendentes.`
+        );
+      }
+
+      if (this.filteredFailed === 0 && this.filteredPending === 0) {
+        analysisLines.push(
+          'Todas as execucoes analisadas foram aprovadas.'
+        );
+      }
+    }
+
+    const analysisText = doc.splitTextToSize(
+      analysisLines.join(' '),
+      pageWidth - margin * 2
+    );
+
+    doc.text(analysisText, margin, analysisY);
 
     // Rodapé em todas as páginas
     const pageCount = doc.getNumberOfPages();
