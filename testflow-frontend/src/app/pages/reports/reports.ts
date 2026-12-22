@@ -780,6 +780,62 @@ export class Reports implements OnInit {
       }
     });
 
+    // Desempenho por projeto
+    let projectY = (doc as any).lastAutoTable.finalY + 15;
+
+    // Verifica se ainda existe espaço na página
+    if (projectY > doc.internal.pageSize.getHeight() - 40) {
+      doc.addPage();
+      projectY = 25;
+    }
+
+    doc.setTextColor(30, 41, 59);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+
+    doc.text('Desempenho por projeto', margin, projectY);
+
+    const projectRows = this.projectReports.map((project) => [
+      project.projectName,
+      String(project.total),
+      String(project.approved),
+      String(project.failed),
+      String(project.pending),
+      `${project.approvalRate.toFixed(1)}%`
+    ]);
+
+    autoTable(doc, {
+      startY: projectY + 7,
+      head: [[
+        'Projeto',
+        'Total',
+        'Aprovados',
+        'Reprovados',
+        'Pendentes',
+        'Taxa de aprovacao'
+      ]],
+      body: projectRows,
+      theme: 'grid',
+      styles: {
+        font: 'helvetica',
+        fontSize: 8,
+        cellPadding: 3,
+        overflow: 'linebreak'
+      },
+      headStyles: {
+        fillColor: [37, 99, 235],
+        textColor: [255, 255, 255],
+        fontStyle: 'bold'
+      },
+      alternateRowStyles: {
+        fillColor: [248, 250, 252]
+      },
+      margin: {
+        left: margin,
+        right: margin
+      }
+    });
+
     if (recentExecutions.length === 0) {
       const finalY = (doc as any).lastAutoTable.finalY;
 
