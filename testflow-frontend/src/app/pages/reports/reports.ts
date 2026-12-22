@@ -241,6 +241,51 @@ export class Reports implements OnInit {
     return (this.filteredApproved / this.filteredTotal) * 100;
   }
 
+  get filteredTestCases(): TestExecution[] {
+    const latestExecutions = new Map<number, TestExecution>();
+
+    for (const execution of this.filteredExecutions) {
+      const current = latestExecutions.get(execution.testCaseId);
+
+      if (
+        !current ||
+        new Date(execution.executedAt).getTime() >
+          new Date(current.executedAt).getTime() ||
+        (
+          new Date(execution.executedAt).getTime() ===
+            new Date(current.executedAt).getTime() &&
+          execution.id > current.id
+        )
+      ) {
+        latestExecutions.set(execution.testCaseId, execution);
+      }
+    }
+
+    return Array.from(latestExecutions.values());
+  }
+
+  get filteredTestCaseTotal(): number {
+    return this.filteredTestCases.length;
+  }
+
+  get filteredTestCaseApproved(): number {
+    return this.filteredTestCases.filter(
+      execution => execution.status === 'Aprovado'
+    ).length;
+  }
+
+  get filteredTestCaseFailed(): number {
+    return this.filteredTestCases.filter(
+      execution => execution.status === 'Reprovado'
+    ).length;
+  }
+
+  get filteredTestCasePending(): number {
+    return this.filteredTestCases.filter(
+      execution => execution.status === 'Pendente'
+    ).length;
+  }
+
   get filteredChartData(): ChartData<'doughnut', number[], string> {
     return {
       labels: ['Aprovadas', 'Reprovadas', 'Pendentes'],
@@ -701,18 +746,18 @@ export class Reports implements OnInit {
     y += 8;
 
     drawCard(margin, y, 'Total de casos',
-      String(this.summary.totalTestCases), [37, 99, 235]);
+      String(this.filteredTestCaseTotal), [37, 99, 235]);
 
     drawCard(margin + 83, y, 'Aprovados',
-      String(this.summary.approvedTests), [22, 163, 74]);
+      String(this.filteredTestCaseApproved), [22, 163, 74]);
 
     drawCard(margin + 166, y, 'Reprovados',
-      String(this.summary.failedTests), [220, 38, 38]);
+      String(this.filteredTestCaseFailed), [220, 38, 38]);
 
     y += 35;
 
     drawCard(margin, y, 'Pendentes',
-      String(this.summary.pendingTests), [217, 119, 6]);
+      String(this.filteredTestCasePending), [217, 119, 6]);
 
     // Histórico das últimas 10 execuções
     y += 48;
