@@ -830,6 +830,29 @@ export class Reports implements OnInit {
       alternateRowStyles: {
         fillColor: [248, 250, 252]
       },
+      didParseCell: (data) => {
+        if (data.section !== 'body') {
+          return;
+        }
+
+        // Aprovados
+        if (data.column.index === 2) {
+          data.cell.styles.textColor = [22, 163, 74];
+          data.cell.styles.fontStyle = 'bold';
+        }
+
+        // Reprovados
+        if (data.column.index === 3) {
+          data.cell.styles.textColor = [220, 38, 38];
+          data.cell.styles.fontStyle = 'bold';
+        }
+
+        // Pendentes
+        if (data.column.index === 4) {
+          data.cell.styles.textColor = [217, 119, 6];
+          data.cell.styles.fontStyle = 'bold';
+        }
+      },
       margin: {
         left: margin,
         right: margin
