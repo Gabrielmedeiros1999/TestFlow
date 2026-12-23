@@ -552,3 +552,16 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.export-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #94a3b8;
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+.export-info i {
+  color: #38bdf8;
+}

@@ -31,6 +31,13 @@
             Exportar PDF
           </button>
         </div>
+        <div class="export-info">
+         <i class="fa-solid fa-database"></i>
+         <span>
+          {{ filteredExecutions.length }}
+          {{ filteredExecutions.length === 1 ? 'execução disponível para exportação' : 'execuções disponível para exportação'}}
+         </span>
+        </div>
       </header>
 
       @if (loading) {
