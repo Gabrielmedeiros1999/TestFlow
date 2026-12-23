@@ -527,3 +527,28 @@
   font-weight: 600;
   margin-top: 8px;
 }
+
+.refresh-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background-color: #1e293b;
+  color: #f8fafc;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.refresh-button:hover:not(:disabled) {
+  background-color: #334155;
+}
+
+.refresh-button:disabled{
+  opacity: 0.6;
+  cursor: not-allowed;
+}

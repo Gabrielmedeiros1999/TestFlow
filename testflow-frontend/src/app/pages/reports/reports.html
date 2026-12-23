@@ -8,6 +8,10 @@
       <header class="page-header">
         <div>
           <h1>Relatórios</h1>
+          <button class="refresh-button" (click)="loadReport()" [disabled]="loading">
+            <i class="fa-solid fa-rotate"></i>
+            {{loading ? 'Atualizando...' : 'Atualizar dados'}}
+          </button>
           <p>
             Acompanhe os resultados e o desempenho dos testes.
           </p>
