@@ -8,25 +8,25 @@
       <header class="page-header">
         <div>
           <h1>Relatórios</h1>
-          <button class="refresh-button" (click)="loadReport()" [disabled]="loading">
-            <i class="fa-solid fa-rotate"></i>
-            {{loading ? 'Atualizando...' : 'Atualizar dados'}}
-          </button>
           <p>
             Acompanhe os resultados e o desempenho dos testes.
           </p>
         </div>
         <div class="export-actions">
+          <button class="refresh-button" (click)="loadReport()" [disabled]="loading">
+            <i class="fa-solid fa-rotate"></i>
+            {{loading ? 'Atualizando...' : 'Atualizar dados'}}
+          </button>
           <button
             class="export-button csv-button"
-            (click)="exportCsv()"
+            (click)="confirmExport('CSV') && exportCsv()"
             [disabled]="loading || filteredExecutions.length === 0">
             Exportar CSV
           </button>
 
           <button
             class="export-button"
-            (click)="exportPdf()"
+            (click)="confirmExport('PDF') && exportPdf()"
             [disabled]="loading || !summary">
             Exportar PDF
           </button>

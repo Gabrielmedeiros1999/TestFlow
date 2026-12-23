@@ -313,6 +313,14 @@ export class Reports implements OnInit {
     };
   }
 
+  confirmExport(format: 'PDF' | 'CSV'): boolean {
+    const message = this.hasActiveFilters
+    ? `Você está prestes a exportar um relatório ${format} com os filtros aplicados. Deseja continuar?`
+    : `Você está prestes a exportar todas as execuções em formato ${format}. Deseja continuar?`;
+
+    return window.confirm(message);
+  }
+
   goToPage(page: number): void {
     if (page < 1 || page > this.totalPages) {
       return;
