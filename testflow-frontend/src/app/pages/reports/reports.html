@@ -51,6 +51,13 @@
 
           <div class="filter-group">
             <label for="projectFilter">Filtrar por projeto</label>
+            
+            @if (hasActiveFilters) {
+              <span class="active-filters-badge">
+                <i class="fa-solid fa-filter"></i>
+                Filtros ativos
+              </span>
+            }
 
             <select
               id="projectFilter"

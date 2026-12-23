@@ -286,6 +286,16 @@ export class Reports implements OnInit {
     ).length;
   }
 
+  get hasActiveFilters(): boolean {
+    return !!(
+      this.projectFilterId ||
+      this.statusFilter ||
+      this.testCaseFilterId ||
+      this.startDate ||
+      this.endDate
+    );
+  }
+
   get filteredChartData(): ChartData<'doughnut', number[], string> {
     return {
       labels: ['Aprovadas', 'Reprovadas', 'Pendentes'],
