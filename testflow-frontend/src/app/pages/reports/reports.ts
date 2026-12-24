@@ -352,9 +352,17 @@ export class Reports implements OnInit {
   }
 
   confirmExport(format: 'PDF' | 'CSV'): boolean {
-    const message = this.hasActiveFilters
-    ? `Você está prestes a exportar um relatório ${format} com os filtros aplicados. Deseja continuar?`
-    : `Você está prestes a exportar todas as execuções em formato ${format}. Deseja continuar?`;
+    const total = this.filteredExecutions.length;
+
+     const filtersDescription = this.hasActiveFilters
+    ? this.activeFiltersDescription.join('\n')
+    : 'Nenhum filtro aplicado.';
+
+    const message =
+    `Você está prestes a exportar um relatório ${format}.\n\n` +
+    `Execuções incluídas: ${total}\n\n` +
+    `Filtros considerados:\n${filtersDescription}\n\n` +
+    `Deseja continuar?`;
 
     return window.confirm(message);
   }
@@ -471,7 +479,19 @@ export class Reports implements OnInit {
       new Date(execution.executedAt).toLocaleString('pt-BR')
     ]);
 
+    const summaryRows = [
+      ['RELATÓRIO TESTFLOW'],
+      ['Total de execuções', String(this.filteredTotal)],
+      ['Aprovadas', String(this.filteredApproved)],
+      ['Reprovadas', String(this.filteredFailed)],
+      ['Pendentes', String(this.filteredPending)],
+      ['Taxa de aprovação', `${this.filteredApprovalRate.toFixed(2)}%`],
+      ['Data de geração', new Date().toLocaleString('pt-BR')],
+      ['']
+    ];
+
     const csvContent = [
+      ...summaryRows,
       headers,
       ...rows
     ]
