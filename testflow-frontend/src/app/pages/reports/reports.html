@@ -38,6 +38,19 @@
           {{ filteredExecutions.length === 1 ? 'execução disponível para exportação' : 'execuções disponível para exportação'}}
          </span>
         </div>
+        @if (hasActiveFilters) {
+          <div class="export-filters-summary">
+            <strong>Filtros considerados:</strong>
+
+            <div class="export-filter-tags">
+              @for (filter of activeFiltersDescription; track filter) {
+                <span class="export-filter-tag">
+                  {{ filter }}
+                </span>
+              }
+            </div>
+          </div>
+        }
       </header>
 
       @if (loading) {

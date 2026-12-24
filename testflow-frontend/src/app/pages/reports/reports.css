@@ -565,3 +565,27 @@
 .export-info i {
   color: #38bdf8;
 }
+
+.export-filters-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.export-filter-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.export-filter-tag {
+  padding: 6px 10px;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  background-color: #1e293b;
+  color: #7dd3fc;
+  font-size: 12px;
+}

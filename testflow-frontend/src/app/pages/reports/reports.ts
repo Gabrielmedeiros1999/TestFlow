@@ -296,6 +296,44 @@ export class Reports implements OnInit {
     );
   }
 
+  get activeFiltersDescription(): string[] {
+    const filters: string[] = [];
+
+    if (this.projectFilterId) {
+      const project = this.projects.find(
+        p => p.id === Number(this.projectFilterId)
+      );
+
+      if (project) {
+        filters.push(`Projeto: ${project.name}`);
+      }
+    }
+
+    if (this.statusFilter) {
+      filters.push(`Status: ${this.statusFilter}`);
+    }
+
+    if (this.testCaseFilterId) {
+      const testCase = this.testCases.find(
+        tc => tc.id === Number(this.testCaseFilterId)
+      );
+
+      if (testCase) {
+        filters.push(`Caso de teste: ${testCase.title}`);
+      }
+    }
+
+    if (this.startDate) {
+      filters.push(`Data inicial: ${this.formatDate(this.startDate)}`);
+    }
+
+    if (this.endDate) {
+      filters.push(`Data final: ${this.formatDate(this.endDate)}`);
+    }
+
+    return filters;
+  }
+
   get filteredChartData(): ChartData<'doughnut', number[], string> {
     return {
       labels: ['Aprovadas', 'Reprovadas', 'Pendentes'],
@@ -376,6 +414,10 @@ export class Reports implements OnInit {
       }
     }
   };
+
+  formatDate(date: string): string {
+    return new Date(`${date}T00:00:00`).toLocaleDateString('pt-BR');
+  }
 
   getProjectName(execution: TestExecution): string {
     const testCase = this.testCases.find(
