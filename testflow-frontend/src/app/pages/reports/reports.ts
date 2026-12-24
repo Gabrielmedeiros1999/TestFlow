@@ -487,6 +487,19 @@ export class Reports implements OnInit {
       ['Pendentes', String(this.filteredPending)],
       ['Taxa de aprovação', `${this.filteredApprovalRate.toFixed(2)}%`],
       ['Data de geração', new Date().toLocaleString('pt-BR')],
+      [
+        'Filtros aplicados',
+        this.hasActiveFilters
+          ? this.activeFiltersDescription.join(' | ')
+          : 'Nenhum filtro aplicado'
+      ],
+      [
+        'Ordenação',
+        this.sortOrder === 'newest' ? 'Mais recentes' :
+        this.sortOrder === 'oldest' ? 'Mais antigas' :
+        this.sortOrder === 'name' ? 'Nome do caso de teste' :
+        'Status'
+      ],
       ['']
     ];
 
