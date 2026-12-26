@@ -67,4 +67,57 @@ public class TestExecutionTests
 
         Assert.Equal("Aprovado", updatedTestCase.Status);
     }
+
+    [Fact]
+    public async Task CreateExecution_WithInvalidStatus_ShouldReturnBadRequest()
+    {
+        // Arrange
+        using var factory = new TestFlowDbContextFactory();
+        using var context = factory.CreateContext();
+
+        var project = new Project
+        {
+            Name = "Projeto de testes"
+        };
+
+        context.Projects.Add(project);
+        await context.SaveChangesAsync();
+
+        var testCase = new TestCase
+        {
+            Title = "Validar login",
+            Steps = "Informar credenciais.",
+            ExpectedResult = "Acesso permitido.",
+            ProjectId = project.Id,
+            Status = "Pendente"
+        };
+
+        context.TestCases.Add(testCase);
+        await context.SaveChangesAsync();
+
+        var controller = new TestExecutionsController(context);
+
+        var execution = new TestExecution
+        {
+            TestCaseId = testCase.Id,
+            Status = "Em andamento",
+            Notes = "Tentativa com status inválido."
+        };
+
+        // Act
+        var result = await controller.CreateExecution(execution);
+
+        // Assert
+        Assert.IsType<BadRequestObjectResult>(result);
+
+        var executionCount = await context.TestExecutions.CountAsync();
+
+        Assert.Equal(0, executionCount);
+
+        var unchangedTestCase = await context.TestCases
+            .FirstAsync(tc => tc.Id == testCase.Id);
+
+        Assert.Equal("Pendente", unchangedTestCase.Status);
+    }
+
 }
