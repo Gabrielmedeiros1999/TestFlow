@@ -120,4 +120,32 @@ public class TestExecutionTests
         Assert.Equal("Pendente", unchangedTestCase.Status);
     }
 
+    
+    [Fact]
+    public async Task CreateExecution_WithNonExistingTestCase_ShouldReturnBadRequest()
+    {
+        // Arrange
+        using var factory = new TestFlowDbContextFactory();
+        using var context = factory.CreateContext();
+
+        var controller = new TestExecutionsController(context);
+
+        var execution = new TestExecution
+        {
+            TestCaseId = 999,
+            Status = "Aprovado",
+            Notes = "Execução vinculada a um caso inexistente."
+        };
+
+        // Act
+        var result = await controller.CreateExecution(execution);
+
+        // Assert
+        Assert.IsType<BadRequestObjectResult>(result);
+
+        var executionCount = await context.TestExecutions.CountAsync();
+
+        Assert.Equal(0, executionCount);
+    }
+
 }
