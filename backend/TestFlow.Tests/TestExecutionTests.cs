@@ -1,63 +1,70 @@
+
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using TestFlow.Api.Controllers;
 using TestFlow.Api.Models;
+using TestFlow.Tests.Helpers;
 
 namespace TestFlow.Tests;
 
 public class TestExecutionTests
 {
     [Fact]
-    public void TestExecution_DeveArmazenarStatusCorretamente()
+    public async Task CreateExecution_ShouldSaveExecutionAndUpdateTestCaseStatus()
     {
         // Arrange
-        var execution = new TestExecution
+        using var factory = new TestFlowDbContextFactory();
+        using var context = factory.CreateContext();
+
+        var project = new Project
         {
-            Status = "Aprovado"
+            Name = "Projeto de testes",
+            Description = "Projeto utilizado nos testes automatizados."
         };
 
-        // Assert
-        Assert.Equal("Aprovado", execution.Status);
-    }
+        context.Projects.Add(project);
+        await context.SaveChangesAsync();
 
-    [Fact]
-    public void TestExecution_DeveArmazenarObservacoesCorretamente()
-    {
-        // Arrange
+        var testCase = new TestCase
+        {
+            Title = "Validar login",
+            Description = "Testar autenticação do usuário",
+            Steps = "Informar usuário e senha válidos.",
+            ExpectedResult = "O usuário deve acessar o sistema.",
+            Status = "Pendente",
+            ProjectId = project.Id
+        };
+
+        context.TestCases.Add(testCase);
+        await context.SaveChangesAsync();
+
+        var controller = new TestExecutionsController(context);
+
         var execution = new TestExecution
         {
+            TestCaseId = testCase.Id,
+            Status = "Aprovado",
             Notes = "Login realizado com sucesso."
         };
 
-        // Assert
-        Assert.Equal(
-            "Login realizado com sucesso.",
-            execution.Notes
-        );
-    }
-
-    [Fact]
-    public void TestExecution_DeveArmazenarTestCaseIdCorretamente()
-    {
-        // Arrange
-        var execution = new TestExecution
-        {
-            TestCaseId = 5
-        };
+        // Act
+        var result = await controller.CreateExecution(execution);
 
         // Assert
-        Assert.Equal(5, execution.TestCaseId);
-    }
+        var createdResult = Assert.IsType<CreatedAtActionResult>(result);
+        Assert.Equal(201, createdResult.StatusCode);
 
-    [Fact]
-    public void TestExecution_DeveArmazenarDataDeExecucaoCorretamente()
-    {
-        // Arrange
-        var date = new DateTime(2026, 12, 25, 10, 0, 0);
+        var savedExecution = await context.TestExecutions
+            .FirstOrDefaultAsync(e => e.TestCaseId == testCase.Id);
 
-        var execution = new TestExecution
-        {
-            ExecutedAt = date
-        };
+        Assert.NotNull(savedExecution);
+        Assert.Equal("Aprovado", savedExecution.Status);
+        Assert.Equal("Login realizado com sucesso.", savedExecution.Notes);
+        Assert.NotEqual(default, savedExecution.ExecutedAt);
 
-        // Assert
-        Assert.Equal(date, execution.ExecutedAt);
+        var updatedTestCase = await context.TestCases
+            .FirstAsync(tc => tc.Id == testCase.Id);
+
+        Assert.Equal("Aprovado", updatedTestCase.Status);
     }
 }
