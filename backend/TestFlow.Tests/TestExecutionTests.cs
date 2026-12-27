@@ -287,5 +287,35 @@ public class TestExecutionTests
         Assert.Equal("Pendente", savedTestCase.Status);
     }
 
+   
+    [Fact]
+    public async Task UpdateExecution_WithNonExistingId_ShouldReturnNotFound()
+    {
+        // Arrange
+        using var factory = new TestFlowDbContextFactory();
+        using var context = factory.CreateContext();
+
+        var controller = new TestExecutionsController(context);
+
+        var updatedExecution = new TestExecution
+        {
+            Status = "Aprovado",
+            Notes = "Tentativa de atualizar execução inexistente."
+        };
+
+        // Act
+        var result = await controller.UpdateExecution(
+            999,
+            updatedExecution
+        );
+
+        // Assert
+        var notFoundResult = Assert.IsType<NotFoundObjectResult>(result);
+        Assert.Equal(404, notFoundResult.StatusCode);
+
+        var executionCount = await context.TestExecutions.CountAsync();
+
+        Assert.Equal(0, executionCount);
+    }
 
 }
