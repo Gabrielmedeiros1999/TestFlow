@@ -148,4 +148,76 @@ public class TestExecutionTests
         Assert.Equal(0, executionCount);
     }
 
+   
+    [Fact]
+    public async Task UpdateExecution_ShouldUpdateExecutionAndTestCaseStatus()
+    {
+        // Arrange
+        using var factory = new TestFlowDbContextFactory();
+        using var context = factory.CreateContext();
+
+        var project = new Project
+        {
+            Name = "Projeto de testes"
+        };
+
+        context.Projects.Add(project);
+        await context.SaveChangesAsync();
+
+        var testCase = new TestCase
+        {
+            Title = "Validar login",
+            Steps = "Informar credenciais.",
+            ExpectedResult = "Acesso permitido.",
+            ProjectId = project.Id,
+            Status = "Pendente"
+        };
+
+        context.TestCases.Add(testCase);
+        await context.SaveChangesAsync();
+
+        var execution = new TestExecution
+        {
+            TestCaseId = testCase.Id,
+            Status = "Pendente",
+            Notes = "Execução inicial.",
+            ExecutedAt = DateTime.UtcNow
+        };
+
+        context.TestExecutions.Add(execution);
+        await context.SaveChangesAsync();
+
+        var controller = new TestExecutionsController(context);
+
+        var updatedExecution = new TestExecution
+        {
+            Status = "Aprovado",
+            Notes = "Execução concluída com sucesso."
+        };
+
+        // Act
+        var result = await controller.UpdateExecution(
+            execution.Id,
+            updatedExecution
+        );
+
+        // Assert
+        Assert.IsType<OkObjectResult>(result);
+
+        var savedExecution = await context.TestExecutions
+            .FirstAsync(e => e.Id == execution.Id);
+
+        Assert.Equal("Aprovado", savedExecution.Status);
+        Assert.Equal(
+            "Execução concluída com sucesso.",
+            savedExecution.Notes
+        );
+
+        var updatedTestCase = await context.TestCases
+            .FirstAsync(tc => tc.Id == testCase.Id);
+
+        Assert.Equal("Aprovado", updatedTestCase.Status);
+    }
+
+
 }
