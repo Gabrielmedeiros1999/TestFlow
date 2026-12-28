@@ -318,4 +318,60 @@ public class TestExecutionTests
         Assert.Equal(0, executionCount);
     }
 
+    [Fact]
+    public async Task DeleteExecution_WhenLastExecution_ShouldResetTestCaseStatusToPending()
+    {
+        // Arrange
+        using var factory = new TestFlowDbContextFactory();
+        using var context = factory.CreateContext();
+
+        var project = new Project
+        {
+            Name = "Projeto de testes"
+        };
+
+        context.Projects.Add(project);
+        await context.SaveChangesAsync();
+
+        var testCase = new TestCase
+        {
+            Title = "Validar login",
+            Steps = "Informar credenciais.",
+            ExpectedResult = "Acesso permitido.",
+            ProjectId = project.Id,
+            Status = "Aprovado"
+        };
+
+        context.TestCases.Add(testCase);
+        await context.SaveChangesAsync();
+
+        var execution = new TestExecution
+        {
+            TestCaseId = testCase.Id,
+            Status = "Aprovado",
+            Notes = "Login realizado com sucesso.",
+            ExecutedAt = DateTime.UtcNow
+        };
+
+        context.TestExecutions.Add(execution);
+        await context.SaveChangesAsync();
+
+        var controller = new TestExecutionsController(context);
+
+        // Act
+        var result = await controller.DeleteExecution(execution.Id);
+
+        // Assert
+        Assert.IsType<NoContentResult>(result);
+
+        var executionCount = await context.TestExecutions.CountAsync();
+
+        Assert.Equal(0, executionCount);
+
+        var updatedTestCase = await context.TestCases
+            .FirstAsync(tc => tc.Id == testCase.Id);
+
+        Assert.Equal("Pendente", updatedTestCase.Status);
+    }
+
 }
