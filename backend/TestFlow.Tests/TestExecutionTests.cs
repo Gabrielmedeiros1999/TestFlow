@@ -374,4 +374,77 @@ public class TestExecutionTests
         Assert.Equal("Pendente", updatedTestCase.Status);
     }
 
+
+    [Fact]
+    public async Task DeleteExecution_ShouldRestorePreviousExecutionStatus()
+    {
+        // Arrange
+        using var factory = new TestFlowDbContextFactory();
+        using var context = factory.CreateContext();
+
+        var project = new Project
+        {
+            Name = "Projeto de testes"
+        };
+
+        context.Projects.Add(project);
+        await context.SaveChangesAsync();
+
+        var testCase = new TestCase
+        {
+            Title = "Validar login",
+            Steps = "Informar credenciais.",
+            ExpectedResult = "Acesso permitido.",
+            ProjectId = project.Id,
+            Status = "Reprovado"
+        };
+
+        context.TestCases.Add(testCase);
+        await context.SaveChangesAsync();
+
+        var firstExecution = new TestExecution
+        {
+            TestCaseId = testCase.Id,
+            Status = "Aprovado",
+            Notes = "Primeira execução aprovada.",
+            ExecutedAt = DateTime.UtcNow.AddMinutes(-10)
+        };
+
+        var secondExecution = new TestExecution
+        {
+            TestCaseId = testCase.Id,
+            Status = "Reprovado",
+            Notes = "Segunda execução reprovada.",
+            ExecutedAt = DateTime.UtcNow
+        };
+
+        context.TestExecutions.AddRange(
+            firstExecution,
+            secondExecution
+        );
+
+        await context.SaveChangesAsync();
+
+        var controller = new TestExecutionsController(context);
+
+        // Act
+        var result = await controller.DeleteExecution(secondExecution.Id);
+
+        // Assert
+        Assert.IsType<NoContentResult>(result);
+
+        var remainingExecutions = await context.TestExecutions
+            .Where(e => e.TestCaseId == testCase.Id)
+            .ToListAsync();
+
+        Assert.Single(remainingExecutions);
+        Assert.Equal(firstExecution.Id, remainingExecutions[0].Id);
+
+        var updatedTestCase = await context.TestCases
+            .FirstAsync(tc => tc.Id == testCase.Id);
+
+        Assert.Equal("Aprovado", updatedTestCase.Status);
+    }
+
+
 }
