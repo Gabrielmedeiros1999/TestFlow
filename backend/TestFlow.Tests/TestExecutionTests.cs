@@ -446,5 +446,28 @@ public class TestExecutionTests
         Assert.Equal("Aprovado", updatedTestCase.Status);
     }
 
+    
+[Fact]
+public async Task DeleteExecution_WithNonExistingId_ShouldReturnNotFound()
+{
+    // Arrange
+    using var factory = new TestFlowDbContextFactory();
+    using var context = factory.CreateContext();
+
+    var controller = new TestExecutionsController(context);
+
+    // Act
+    var result = await controller.DeleteExecution(999);
+
+    // Assert
+    var notFoundResult = Assert.IsType<NotFoundObjectResult>(result);
+
+    Assert.Equal(404, notFoundResult.StatusCode);
+
+    var executionCount = await context.TestExecutions.CountAsync();
+
+    Assert.Equal(0, executionCount);
+}
+
 
 }
