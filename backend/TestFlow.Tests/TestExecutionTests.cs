@@ -798,4 +798,69 @@ public class TestExecutionTests
     }
 
 
+    [Fact]
+    public async Task DeleteExecution_WhenOlderExecutionIsDeleted_ShouldPreserveLatestStatus()
+    {
+        using var factory = new TestFlowDbContextFactory();
+        using var context = factory.CreateContext();
+
+        var project = new Project
+        {
+            Name = "Projeto de teste"
+        };
+
+        context.Projects.Add(project);
+        await context.SaveChangesAsync();
+
+        var testCase = new TestCase
+        {
+            Title = "Teste de autenticação",
+            Steps = "Realizar login",
+            ExpectedResult = "Login realizado",
+            ProjectId = project.Id
+        };
+
+        context.TestCases.Add(testCase);
+        await context.SaveChangesAsync();
+
+        var olderExecution = new TestExecution
+        {
+            TestCaseId = testCase.Id,
+            Status = "Aprovado",
+            Notes = "Primeira execução",
+            ExecutedAt = DateTime.UtcNow.AddHours(-1)
+        };
+
+        var latestExecution = new TestExecution
+        {
+            TestCaseId = testCase.Id,
+            Status = "Reprovado",
+            Notes = "Segunda execução",
+            ExecutedAt = DateTime.UtcNow
+        };
+
+        context.TestExecutions.AddRange(
+            olderExecution,
+            latestExecution
+        );
+
+        await context.SaveChangesAsync();
+
+        var controller = new TestExecutionsController(context);
+
+        var result = await controller.DeleteExecution(olderExecution.Id);
+
+        Assert.IsType<NoContentResult>(result);
+
+        var remainingExecutions = await context.TestExecutions.ToListAsync();
+
+        Assert.Single(remainingExecutions);
+        Assert.Equal(latestExecution.Id, remainingExecutions[0].Id);
+
+        var savedTestCase = await context.TestCases
+            .FirstAsync(tc => tc.Id == testCase.Id);
+
+        Assert.Equal("Reprovado", savedTestCase.Status);
+    }
+
 }
