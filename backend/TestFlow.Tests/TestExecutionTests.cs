@@ -552,4 +552,89 @@ public class TestExecutionTests
     }
 
 
+    [Fact]
+    public async Task GetExecutions_WithTestCaseId_ShouldReturnOnlyMatchingExecutions()
+    {
+        using var factory = new TestFlowDbContextFactory();
+        using var context = factory.CreateContext();
+
+        var project = new Project
+        {
+            Name = "Projeto de teste"
+        };
+
+        context.Projects.Add(project);
+        await context.SaveChangesAsync();
+
+        var firstTestCase = new TestCase
+        {
+            Title = "Caso de teste 1",
+            Steps = "Executar teste 1",
+            ExpectedResult = "Resultado 1",
+            ProjectId = project.Id
+        };
+
+        var secondTestCase = new TestCase
+        {
+            Title = "Caso de teste 2",
+            Steps = "Executar teste 2",
+            ExpectedResult = "Resultado 2",
+            ProjectId = project.Id
+        };
+
+        context.TestCases.AddRange(firstTestCase, secondTestCase);
+        await context.SaveChangesAsync();
+
+        context.TestExecutions.AddRange(
+            new TestExecution
+            {
+                TestCaseId = firstTestCase.Id,
+                Status = "Aprovado",
+                Notes = "Primeira execução",
+                ExecutedAt = DateTime.UtcNow.AddMinutes(-10)
+            },
+            new TestExecution
+            {
+                TestCaseId = firstTestCase.Id,
+                Status = "Reprovado",
+                Notes = "Segunda execução",
+                ExecutedAt = DateTime.UtcNow
+            },
+            new TestExecution
+            {
+                TestCaseId = secondTestCase.Id,
+                Status = "Aprovado",
+                Notes = "Execução de outro caso",
+                ExecutedAt = DateTime.UtcNow
+            }
+        );
+
+        await context.SaveChangesAsync();
+
+        var controller = new TestExecutionsController(context);
+
+        var result = await controller.GetExecutions(firstTestCase.Id);
+
+        var okResult = Assert.IsType<OkObjectResult>(result);
+
+        var executions = Assert.IsAssignableFrom<IEnumerable<object>>(
+            okResult.Value
+        );
+
+        var executionList = executions.ToList();
+
+        Assert.Equal(2, executionList.Count);
+
+        Assert.All(executionList, execution =>
+        {
+            var testCaseId = (int)execution
+                .GetType()
+                .GetProperty("TestCaseId")!
+                .GetValue(execution)!;
+
+            Assert.Equal(firstTestCase.Id, testCaseId);
+        });
+    }
+
+
 }
