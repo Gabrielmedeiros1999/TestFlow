@@ -636,5 +636,90 @@ public class TestExecutionTests
         });
     }
 
+   
+    [Fact]
+    public async Task GetExecutionById_WithExistingId_ShouldReturnExecution()
+    {
+        using var factory = new TestFlowDbContextFactory();
+        using var context = factory.CreateContext();
+
+        var project = new Project
+        {
+            Name = "Projeto de teste"
+        };
+
+        context.Projects.Add(project);
+        await context.SaveChangesAsync();
+
+        var testCase = new TestCase
+        {
+            Title = "Teste de login",
+            Steps = "Informar usuário e senha",
+            ExpectedResult = "Login realizado",
+            ProjectId = project.Id
+        };
+
+        context.TestCases.Add(testCase);
+        await context.SaveChangesAsync();
+
+        var execution = new TestExecution
+        {
+            TestCaseId = testCase.Id,
+            Status = "Aprovado",
+            Notes = "Execução realizada com sucesso",
+            ExecutedAt = DateTime.UtcNow
+        };
+
+        context.TestExecutions.Add(execution);
+        await context.SaveChangesAsync();
+
+        var controller = new TestExecutionsController(context);
+
+        var result = await controller.GetExecutionById(execution.Id);
+
+        var okResult = Assert.IsType<OkObjectResult>(result);
+
+        Assert.NotNull(okResult.Value);
+
+        var returnedId = (int)okResult.Value
+            .GetType()
+            .GetProperty("Id")!
+            .GetValue(okResult.Value)!;
+
+        var returnedStatus = (string)okResult.Value
+            .GetType()
+            .GetProperty("Status")!
+            .GetValue(okResult.Value)!;
+
+        var returnedTitle = (string)okResult.Value
+            .GetType()
+            .GetProperty("TestCaseTitle")!
+            .GetValue(okResult.Value)!;
+
+        Assert.Equal(execution.Id, returnedId);
+        Assert.Equal("Aprovado", returnedStatus);
+        Assert.Equal("Teste de login", returnedTitle);
+    }
+
+
+    [Fact]
+    public async Task GetExecutionById_WithNonExistingId_ShouldReturnNotFound()
+    {
+        using var factory = new TestFlowDbContextFactory();
+        using var context = factory.CreateContext();
+
+        var controller = new TestExecutionsController(context);
+
+        var result = await controller.GetExecutionById(999);
+
+        var notFoundResult = Assert.IsType<NotFoundObjectResult>(result);
+
+        Assert.Equal(404, notFoundResult.StatusCode);
+        Assert.Equal(
+            "Execução não encontrada.",
+            notFoundResult.Value
+        );
+    }
+
 
 }
