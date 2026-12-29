@@ -447,27 +447,109 @@ public class TestExecutionTests
     }
 
     
-[Fact]
-public async Task DeleteExecution_WithNonExistingId_ShouldReturnNotFound()
-{
-    // Arrange
-    using var factory = new TestFlowDbContextFactory();
-    using var context = factory.CreateContext();
+    [Fact]
+    public async Task DeleteExecution_WithNonExistingId_ShouldReturnNotFound()
+    {
+        // Arrange
+        using var factory = new TestFlowDbContextFactory();
+        using var context = factory.CreateContext();
 
-    var controller = new TestExecutionsController(context);
+        var controller = new TestExecutionsController(context);
 
-    // Act
-    var result = await controller.DeleteExecution(999);
+        // Act
+        var result = await controller.DeleteExecution(999);
 
-    // Assert
-    var notFoundResult = Assert.IsType<NotFoundObjectResult>(result);
+        // Assert
+        var notFoundResult = Assert.IsType<NotFoundObjectResult>(result);
 
-    Assert.Equal(404, notFoundResult.StatusCode);
+        Assert.Equal(404, notFoundResult.StatusCode);
 
-    var executionCount = await context.TestExecutions.CountAsync();
+        var executionCount = await context.TestExecutions.CountAsync();
 
-    Assert.Equal(0, executionCount);
-}
+        Assert.Equal(0, executionCount);
+    }
+
+
+    [Fact]
+    public async Task GetExecutions_ShouldReturnAllExecutionsOrderedByDate()
+    {
+        // Arrange
+        using var factory = new TestFlowDbContextFactory();
+        using var context = factory.CreateContext();
+
+        var project = new Project
+        {
+            Name = "Projeto de testes"
+        };
+
+        context.Projects.Add(project);
+        await context.SaveChangesAsync();
+
+        var testCase = new TestCase
+        {
+            Title = "Validar login",
+            Steps = "Informar credenciais.",
+            ExpectedResult = "Acesso permitido.",
+            ProjectId = project.Id,
+            Status = "Aprovado"
+        };
+
+        context.TestCases.Add(testCase);
+        await context.SaveChangesAsync();
+
+        var olderExecution = new TestExecution
+        {
+            TestCaseId = testCase.Id,
+            Status = "Pendente",
+            Notes = "Execução antiga.",
+            ExecutedAt = DateTime.UtcNow.AddHours(-2)
+        };
+
+        var newerExecution = new TestExecution
+        {
+            TestCaseId = testCase.Id,
+            Status = "Aprovado",
+            Notes = "Execução recente.",
+            ExecutedAt = DateTime.UtcNow
+        };
+
+        context.TestExecutions.AddRange(
+            olderExecution,
+            newerExecution
+        );
+
+        await context.SaveChangesAsync();
+
+        var controller = new TestExecutionsController(context);
+
+        // Act
+        var result = await controller.GetExecutions(null);
+
+        // Assert
+        var okResult = Assert.IsType<OkObjectResult>(result);
+
+        var executions = Assert.IsAssignableFrom<
+            IEnumerable<object>
+        >(okResult.Value);
+
+        var executionList = executions.ToList();
+
+        Assert.Equal(2, executionList.Count);
+
+        // A primeira execução retornada deve ser a mais recente.
+        var firstExecution = executionList[0];
+
+        var executedAtProperty = firstExecution.GetType()
+            .GetProperty("ExecutedAt");
+
+        Assert.NotNull(executedAtProperty);
+
+        var firstExecutedAt = (DateTime)executedAtProperty.GetValue(
+            firstExecution
+        )!;
+
+        Assert.Equal(newerExecution.ExecutedAt, firstExecutedAt);
+    }
 
 
 }
