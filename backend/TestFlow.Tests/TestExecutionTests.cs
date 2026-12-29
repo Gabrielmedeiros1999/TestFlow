@@ -722,4 +722,80 @@ public class TestExecutionTests
     }
 
 
+    [Fact]
+    public async Task UpdateExecution_WhenOlderExecutionIsUpdated_ShouldPreserveLatestStatus()
+    {
+        using var factory = new TestFlowDbContextFactory();
+        using var context = factory.CreateContext();
+
+        var project = new Project
+        {
+            Name = "Projeto de teste"
+        };
+
+        context.Projects.Add(project);
+        await context.SaveChangesAsync();
+
+        var testCase = new TestCase
+        {
+            Title = "Teste de autenticação",
+            Steps = "Realizar login",
+            ExpectedResult = "Login realizado",
+            ProjectId = project.Id
+        };
+
+        context.TestCases.Add(testCase);
+        await context.SaveChangesAsync();
+
+        var olderExecution = new TestExecution
+        {
+            TestCaseId = testCase.Id,
+            Status = "Aprovado",
+            Notes = "Primeira execução",
+            ExecutedAt = DateTime.UtcNow.AddHours(-1)
+        };
+
+        var latestExecution = new TestExecution
+        {
+            TestCaseId = testCase.Id,
+            Status = "Reprovado",
+            Notes = "Segunda execução",
+            ExecutedAt = DateTime.UtcNow
+        };
+
+        context.TestExecutions.AddRange(
+            olderExecution,
+            latestExecution
+        );
+
+        await context.SaveChangesAsync();
+
+        var controller = new TestExecutionsController(context);
+
+        var updatedExecution = new TestExecution
+        {
+            Status = "Pendente",
+            Notes = "Execução antiga atualizada"
+        };
+
+        var result = await controller.UpdateExecution(
+            olderExecution.Id,
+            updatedExecution
+        );
+
+        Assert.IsType<OkObjectResult>(result);
+
+        var savedOlderExecution = await context.TestExecutions
+            .FirstAsync(e => e.Id == olderExecution.Id);
+
+        var savedTestCase = await context.TestCases
+            .FirstAsync(tc => tc.Id == testCase.Id);
+
+        Assert.Equal("Pendente", savedOlderExecution.Status);
+        Assert.Equal("Execução antiga atualizada", savedOlderExecution.Notes);
+
+        Assert.Equal("Reprovado", savedTestCase.Status);
+    }
+
+
 }
