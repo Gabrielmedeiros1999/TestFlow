@@ -113,4 +113,33 @@ public class ProjectTests
         Assert.Empty(await context.Projects.ToListAsync());
     }
 
+
+    [Fact]
+    public async Task CreateProject_ShouldSaveProjectAndReturnCreatedAtAction()
+    {
+        using var factory = new TestFlowDbContextFactory();
+        using var context = factory.CreateContext();
+
+        var controller = new ProjectsController(context);
+
+        var project = new Project
+        {
+            Name = "TestFlow",
+            Description = "Sistema de gerenciamento de testes"
+        };
+
+        var result = await controller.CreateProject(project);
+
+        var createdResult = Assert.IsType<CreatedAtActionResult>(result);
+
+        Assert.Equal(nameof(ProjectsController.GetProjectById), createdResult.ActionName);
+
+        var savedProject = await context.Projects
+            .FirstOrDefaultAsync(p => p.Name == "TestFlow");
+
+        Assert.NotNull(savedProject);
+        Assert.True(savedProject.Id > 0);
+        Assert.Equal("Sistema de gerenciamento de testes", savedProject.Description);
+    }
+
 }
