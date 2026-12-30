@@ -142,4 +142,47 @@ public class ProjectTests
         Assert.Equal("Sistema de gerenciamento de testes", savedProject.Description);
     }
 
+
+    [Fact]
+    public async Task UpdateProject_WithExistingId_ShouldUpdateProject()
+    {
+        using var factory = new TestFlowDbContextFactory();
+        using var context = factory.CreateContext();
+
+        var project = new Project
+        {
+            Name = "Projeto antigo",
+            Description = "Descrição antiga"
+        };
+
+        context.Projects.Add(project);
+        await context.SaveChangesAsync();
+
+        var controller = new ProjectsController(context);
+
+        var updatedProject = new Project
+        {
+            Id = project.Id,
+            Name = "Projeto atualizado",
+            Description = "Nova descrição do projeto"
+        };
+
+        var result = await controller.UpdateProject(
+            project.Id,
+            updatedProject
+        );
+
+        Assert.IsType<NoContentResult>(result);
+
+        var savedProject = await context.Projects
+            .FirstAsync(p => p.Id == project.Id);
+
+        Assert.Equal("Projeto atualizado", savedProject.Name);
+        Assert.Equal(
+            "Nova descrição do projeto",
+            savedProject.Description
+        );
+    }
+
+
 }
