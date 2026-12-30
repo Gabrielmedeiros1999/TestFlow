@@ -64,4 +64,53 @@ public class ProjectTests
             project => project.Name == "MySquire"
         );
     }
+
+
+    [Fact]
+    public async Task GetProjectById_WithExistingId_ShouldReturnProject()
+    {
+        using var factory = new TestFlowDbContextFactory();
+        using var context = factory.CreateContext();
+
+        var project = new Project
+        {
+            Name = "TestFlow",
+            Description = "Sistema de gerenciamento de testes"
+        };
+
+        context.Projects.Add(project);
+        await context.SaveChangesAsync();
+
+        var controller = new ProjectsController(context);
+
+        var result = await controller.GetProjectById(project.Id);
+
+        var okResult = Assert.IsType<OkObjectResult>(result);
+
+        var returnedProject = Assert.IsType<Project>(okResult.Value);
+
+        Assert.Equal(project.Id, returnedProject.Id);
+        Assert.Equal("TestFlow", returnedProject.Name);
+        Assert.Equal(
+            "Sistema de gerenciamento de testes",
+            returnedProject.Description
+        );
+    }
+
+
+    [Fact]
+    public async Task GetProjectById_WithNonExistingId_ShouldReturnNotFound()
+    {
+        using var factory = new TestFlowDbContextFactory();
+        using var context = factory.CreateContext();
+
+        var controller = new ProjectsController(context);
+
+        var result = await controller.GetProjectById(999);
+
+        Assert.IsType<NotFoundResult>(result);
+
+        Assert.Empty(await context.Projects.ToListAsync());
+    }
+
 }
