@@ -292,4 +292,55 @@ public class ProjectTests
     }
 
 
+    [Fact]
+    public async Task DeleteProject_WithTestCases_ShouldReturnBadRequest()
+    {
+        using var factory = new TestFlowDbContextFactory();
+        using var context = factory.CreateContext();
+
+        var project = new Project
+        {
+            Name = "Projeto protegido",
+            Description = "Projeto com casos de teste"
+        };
+
+        context.Projects.Add(project);
+        await context.SaveChangesAsync();
+
+        var testCase = new TestCase
+        {
+            Title = "Teste de login",
+            Description = "Verificar autenticação",
+            Steps = "Informar usuário e senha",
+            ExpectedResult = "Login realizado com sucesso",
+            ProjectId = project.Id
+        };
+
+        context.TestCases.Add(testCase);
+        await context.SaveChangesAsync();
+
+        var controller = new ProjectsController(context);
+
+        var result = await controller.DeleteProject(project.Id);
+
+        var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
+
+        Assert.Equal(400, badRequestResult.StatusCode);
+
+        Assert.Equal(
+            "Não é possível excluir um projeto que possui casos de teste.",
+            badRequestResult.Value
+        );
+
+        var savedProject = await context.Projects
+            .FirstOrDefaultAsync(p => p.Id == project.Id);
+
+        var savedTestCase = await context.TestCases
+            .FirstOrDefaultAsync(tc => tc.Id == testCase.Id);
+
+        Assert.NotNull(savedProject);
+        Assert.NotNull(savedTestCase);
+    }
+
+
 }
