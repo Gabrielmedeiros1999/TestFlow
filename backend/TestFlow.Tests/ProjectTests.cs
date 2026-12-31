@@ -185,4 +185,82 @@ public class ProjectTests
     }
 
 
+    [Fact]
+    public async Task UpdateProject_WithDifferentIds_ShouldReturnBadRequest()
+    {
+        using var factory = new TestFlowDbContextFactory();
+        using var context = factory.CreateContext();
+
+        var project = new Project
+        {
+            Name = "Projeto original",
+            Description = "Descrição original"
+        };
+
+        context.Projects.Add(project);
+        await context.SaveChangesAsync();
+
+        var controller = new ProjectsController(context);
+
+        var updatedProject = new Project
+        {
+            Id = 999,
+            Name = "Projeto atualizado",
+            Description = "Nova descrição"
+        };
+
+        var result = await controller.UpdateProject(
+            project.Id,
+            updatedProject
+        );
+
+        var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
+
+        Assert.Equal(400, badRequestResult.StatusCode);
+
+        Assert.Equal(
+            "O ID informado não corresponde ao projeto.",
+            badRequestResult.Value
+        );
+
+        var savedProject = await context.Projects
+            .FirstAsync(p => p.Id == project.Id);
+
+        Assert.Equal("Projeto original", savedProject.Name);
+        Assert.Equal("Descrição original", savedProject.Description);
+    }
+
+
+    [Fact]
+    public async Task UpdateProject_WithNonExistingId_ShouldReturnNotFound()
+    {
+        using var factory = new TestFlowDbContextFactory();
+        using var context = factory.CreateContext();
+
+        var controller = new ProjectsController(context);
+
+        var updatedProject = new Project
+        {
+            Id = 999,
+            Name = "Projeto inexistente",
+            Description = "Tentativa de atualização"
+        };
+
+        var result = await controller.UpdateProject(
+            999,
+            updatedProject
+        );
+
+        var notFoundResult = Assert.IsType<NotFoundObjectResult>(result);
+
+        Assert.Equal(404, notFoundResult.StatusCode);
+
+        Assert.Equal(
+            "Projeto não encontrado.",
+            notFoundResult.Value
+        );
+
+        Assert.Empty(await context.Projects.ToListAsync());
+    }
+
 }
