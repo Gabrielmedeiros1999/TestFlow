@@ -263,4 +263,33 @@ public class ProjectTests
         Assert.Empty(await context.Projects.ToListAsync());
     }
 
+
+    [Fact]
+    public async Task DeleteProject_WithoutTestCases_ShouldDeleteProject()
+    {
+        using var factory = new TestFlowDbContextFactory();
+        using var context = factory.CreateContext();
+
+        var project = new Project
+        {
+            Name = "Projeto para exclusão",
+            Description = "Projeto sem casos de teste"
+        };
+
+        context.Projects.Add(project);
+        await context.SaveChangesAsync();
+
+        var controller = new ProjectsController(context);
+
+        var result = await controller.DeleteProject(project.Id);
+
+        Assert.IsType<NoContentResult>(result);
+
+        var deletedProject = await context.Projects
+            .FirstOrDefaultAsync(p => p.Id == project.Id);
+
+        Assert.Null(deletedProject);
+    }
+
+
 }
