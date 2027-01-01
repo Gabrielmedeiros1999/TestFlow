@@ -343,4 +343,27 @@ public class ProjectTests
     }
 
 
+    [Fact]
+    public async Task DeleteProject_WithNonExistingId_ShouldReturnNotFound()
+    {
+        using var factory = new TestFlowDbContextFactory();
+        using var context = factory.CreateContext();
+
+        var controller = new ProjectsController(context);
+
+        var result = await controller.DeleteProject(999);
+
+        var notFoundResult = Assert.IsType<NotFoundObjectResult>(result);
+
+        Assert.Equal(404, notFoundResult.StatusCode);
+
+        Assert.Equal(
+            "Projeto não encontrado.",
+            notFoundResult.Value
+        );
+
+        Assert.Empty(await context.Projects.ToListAsync());
+    }
+
+
 }
